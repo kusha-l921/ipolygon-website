@@ -1,0 +1,179 @@
+@import "tailwindcss";
+
+/* Screens too small for the pinned, full-screen sections get a simple layout. */
+@custom-variant short (@media (max-height: 559px));
+@custom-variant compact {
+  @media (max-width: 767px) {
+    @slot;
+  }
+  @media (max-height: 599px) {
+    @slot;
+  }
+}
+
+@theme {
+  /* iPolygon palette. scripts/media/scenes.h holds the same colours for the pictures and films. */
+  --color-paper: #fffdf9;
+  --color-cream: #f7f2e9;
+  --color-sand: #ddd2bf;
+  --color-navy: #233140;
+  --color-navy-deep: #161f29;
+  --color-accent: #cb3620;
+  --color-accent-hover: #b42e1a;
+  --color-accent-bright: #e04028;
+  --color-accent-soft: #ff846d;
+  --color-accent-wash: #fbe4dd;
+  --color-slate: #485e75;
+  --color-slate-light: #a9bacb;
+  --color-moss: #3f6b55;
+  --color-moss-wash: #e1ebe2;
+  --color-ink: #233140;
+  --color-muted: #5b6875;
+  --color-line: rgb(35 49 64 / 0.12);
+  --color-line-dark: rgb(247 242 233 / 0.15);
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-serif: var(--font-fraunces), Georgia, serif;
+}
+
+@layer base {
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    letter-spacing: -0.011em;
+  }
+
+  /* Fraunces looks heavy at small sizes, so it is always set light. */
+  .font-serif {
+    font-weight: 340;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent-bright);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-paper);
+  }
+}
+
+@utility display {
+  font-family: var(--font-serif);
+  font-weight: 300;
+  letter-spacing: -0.025em;
+  line-height: 1.06;
+  text-wrap: balance;
+}
+
+@utility label {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Second tone inside a headline: slate on light sections, light slate on dark ones. */
+@utility tint {
+  color: var(--color-slate);
+}
+
+@utility on-dark {
+  & .tint {
+    color: var(--color-slate-light);
+  }
+}
+
+/* White panel with a hairline and a soft, low shadow. */
+@utility panel {
+  border: 1px solid var(--color-line);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  box-shadow:
+    0 1px 1px rgb(35 49 64 / 0.04),
+    0 2.5rem 5.6rem -3.1rem rgb(35 49 64 / 0.4);
+}
+
+/* Masks leave room for tails and italics, so letters are never trimmed. */
+@utility word-mask {
+  display: inline-block;
+  overflow: clip;
+  vertical-align: top;
+  padding: 0.12em 0.08em 0.24em;
+  margin: -0.12em -0.08em -0.24em;
+}
+
+@utility line-mask {
+  display: block;
+  overflow: clip;
+  padding: 0.12em 0.1em 0.24em;
+  margin: -0.12em -0.1em -0.24em;
+}
+
+/* Opening animations are pure CSS, so the hero shows even before scripts load. */
+@utility line-rise {
+  display: block;
+  animation: line-rise 0.95s var(--ease-out-soft) backwards;
+}
+
+@utility ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ripple 2.8s ease-out infinite;
+}
+
+@utility rise {
+  animation: rise 0.85s var(--ease-out-soft) backwards;
+}
+
+@keyframes line-rise {
+  from {
+    opacity: 0;
+    transform: translateY(120%);
+  }
+}
+
+@keyframes ripple {
+  from {
+    opacity: 0.55;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(-12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .line-rise,
+  .ripple {
+    animation: none;
+  }
+
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
