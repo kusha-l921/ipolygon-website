@@ -17,12 +17,17 @@ next-env.d.ts
 *.tsbuildinfo
 
 # Secrets. Only the empty example file may be committed.
+.env
+.env.local
 .env*
 !.env.example
 *.pem
 *.key
 *.p12
 *.pfx
+
+# Pages saved by the studio on this computer
+/data/studio-store.json*
 
 # Hosting
 .vercel

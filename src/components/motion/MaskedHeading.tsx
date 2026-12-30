@@ -2,6 +2,7 @@
 
 import { Fragment, useEffect, useRef } from "react";
 import { animate, useInView } from "framer-motion";
+import { useEditMode } from "@/components/studio/EditMode";
 
 /**
  * Heading that rises line by line from behind a mask. Words are masked one by one,
@@ -14,7 +15,7 @@ export function MaskedHeading({
   className = "",
 }: {
   text: string;
-  /** Closing words of `text` shown in the second tone. */
+  /** Closing words of `text` shown in the second tone. Ignored when `text` does not end with them. */
   tint?: string;
   as?: "h1" | "h2" | "h3" | "p";
   className?: string;
@@ -23,12 +24,15 @@ export function MaskedHeading({
   const words = text
     .split("\n")
     .flatMap((line, l) => line.split(" ").map((word, w) => ({ word, newLine: l > 0 && w === 0 })));
-  const tintFrom = tint ? words.length - tint.split(" ").length : Infinity;
+  const last = tint.split(/\s+/).filter(Boolean);
+  const tinted = last.length > 0 && last.every((w, i) => w === words[words.length - last.length + i]?.word);
+  const tintFrom = tinted ? words.length - last.length : Infinity;
+  const editing = useEditMode();
   const ref = useRef<HTMLHeadingElement>(null);
   const inView = useInView(ref, { once: true, margin: "0px 0px -5% 0px" });
 
   useEffect(() => {
-    if (!inView || !ref.current) return;
+    if (!inView || editing || !ref.current) return;
     let line = -1;
     let lineTop = -Infinity;
     const running = Array.from(ref.current.querySelectorAll<HTMLElement>("[data-reveal]")).map((word) => {
@@ -44,7 +48,7 @@ export function MaskedHeading({
       );
     });
     return () => running.forEach((r) => r.complete());
-  }, [inView]);
+  }, [inView, editing]);
 
   return (
     <Tag ref={ref} className={`display ${className}`}>
@@ -52,7 +56,11 @@ export function MaskedHeading({
         <Fragment key={i}>
           {newLine ? <br /> : i > 0 && " "}
           <span className={`word-mask ${i >= tintFrom ? "tint" : ""}`}>
-            <span data-reveal className="inline-block" style={{ opacity: 0, transform: "translateY(100%)" }}>
+            <span
+              data-reveal
+              className="inline-block"
+              style={editing ? undefined : { opacity: 0, transform: "translateY(100%)" }}
+            >
               {word}
             </span>
           </span>

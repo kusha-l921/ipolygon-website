@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { useEditMode } from "@/components/studio/EditMode";
 
 const query = "(prefers-reduced-motion: reduce)";
 
@@ -10,11 +11,13 @@ function subscribe(onChange: () => void) {
   return () => media.removeEventListener("change", onChange);
 }
 
-/** True when the visitor has asked their device for less movement. */
+/** True when the visitor has asked their device for less movement, and always inside the studio. */
 export function usePrefersStill() {
-  return useSyncExternalStore(
+  const editing = useEditMode();
+  const asked = useSyncExternalStore(
     subscribe,
     () => window.matchMedia(query).matches,
     () => false,
   );
+  return editing || asked;
 }

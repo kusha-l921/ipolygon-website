@@ -1,9 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter } from "next/font/google";
-import { Footer } from "@/components/layout/Footer";
-import { Navbar } from "@/components/layout/Navbar";
-import { LenisProvider } from "@/components/providers/LenisProvider";
 import { hero } from "@/data/siteContent";
+import { getPublishedTheme } from "@/lib/studio/published";
+import { themeVariables } from "@/lib/studio/theme";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -25,24 +24,16 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#161F29" };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  // Sent with the page itself, so the right colours are there from the first moment.
+  const theme = themeVariables(await getPublishedTheme());
   return (
-    <html lang="en" className={`${fraunces.variable} ${inter.variable} antialiased`}>
+    <html lang="en" style={theme} className={`${fraunces.variable} ${inter.variable} antialiased`}>
       <body>
         <noscript>
           <style>{"[data-reveal]{opacity:1!important;transform:none!important}"}</style>
         </noscript>
-        <LenisProvider>
-          <a
-            href="#main"
-            className="fixed top-3 left-3 z-[60] -translate-y-20 rounded-full bg-paper px-5 py-2.5 font-medium text-ink focus:translate-y-0"
-          >
-            Skip to content
-          </a>
-          <Navbar />
-          <main id="main">{children}</main>
-          <Footer />
-        </LenisProvider>
+        {children}
       </body>
     </html>
   );

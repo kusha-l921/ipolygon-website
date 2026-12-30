@@ -13,10 +13,21 @@ import {
 } from "framer-motion";
 import { usePrefersStill } from "@/hooks/usePrefersStill";
 import { useLenis } from "lenis/react";
-import { services, servicesIntro, type Service } from "@/data/siteContent";
 import { MaskedHeading } from "@/components/motion/MaskedHeading";
 import { Arrow } from "@/components/ui/Button";
-import { Showcase } from "@/components/visuals/Showcase";
+import { scenes } from "@/components/visuals/scenes";
+import { Showcase, type Scene } from "@/components/visuals/Showcase";
+import { useEditMode } from "@/components/studio/EditMode";
+import type { BlockProps } from "@/lib/studio/blocks";
+
+type Props = BlockProps<"CardSwipeServicesSection">;
+type Card = Pick<Props["first"], "name" | "headline" | "text" | "button" | "link"> & { scene: Scene };
+
+const cardsOf = ({ first, second, third }: Props): Card[] => [
+  { ...first, scene: scenes.flow(first) },
+  { ...second, scene: scenes.post(second) },
+  { ...third, scene: scenes.brand(third) },
+];
 
 /** Scroll ranges in which card 1, then card 2, is swiped away. Between them, a card rests. */
 const swipes = [
@@ -36,7 +47,7 @@ function swiped(progress: number, i: number) {
   return range ? ease(clamp((progress - range[0]) / (range[1] - range[0]))) : 0;
 }
 
-function DeckCard({ service, index, progress }: { service: Service; index: number; progress: MotionValue<number> }) {
+function DeckCard({ card, index, progress }: { card: Card; index: number; progress: MotionValue<number> }) {
   const reduced = usePrefersStill();
 
   const transform = useTransform(progress, (p) => {
@@ -58,14 +69,31 @@ function DeckCard({ service, index, progress }: { service: Service; index: numbe
     <motion.div
       data-deck-card
       style={{ transform, opacity, zIndex: 30 - index * 10 }}
-      className="absolute inset-0 origin-bottom overflow-hidden rounded-[32px]"
+      className="absolute inset-0 origin-bottom overflow-hidden round-32"
     >
-      <Showcase name={service.visual} />
+      <Showcase scene={card.scene} />
     </motion.div>
   );
 }
 
-function Copy({ service }: { service: Service }) {
+function Words({ card }: { card: Card }) {
+  return (
+    <>
+      <p className="font-semibold text-accent">{card.name}</p>
+      <h3 className="display mt-3 text-[30px] sm:text-[34px] lg:text-[32px] xl:text-[36px]">{card.headline}</h3>
+      <p className="mt-4 max-w-[40ch] text-[17px] leading-relaxed text-muted">{card.text}</p>
+      <Link
+        href={card.link}
+        className="group mt-5 inline-flex items-center gap-2 font-semibold text-accent hover:text-accent-hover"
+      >
+        {card.button}
+        <span className="sr-only"> about {card.name}</span> <Arrow />
+      </Link>
+    </>
+  );
+}
+
+function Copy({ card }: { card: Card }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 24 }}
@@ -73,20 +101,50 @@ function Copy({ service }: { service: Service }) {
       exit={{ opacity: 0, y: -18 }}
       transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
     >
-      <p className="font-semibold text-accent">{service.name}</p>
-      <h3 className="display mt-3 text-[30px] sm:text-[34px] lg:text-[32px] xl:text-[36px]">{service.headline}</h3>
-      <p className="mt-4 max-w-[40ch] text-[17px] leading-relaxed text-muted">{service.short}</p>
-      <Link
-        href={service.href}
-        className="group mt-5 inline-flex items-center gap-2 font-semibold text-accent hover:text-accent-hover"
-      >
-        Learn More<span className="sr-only"> about {service.name}</span> <Arrow />
-      </Link>
+      <Words card={card} />
     </motion.div>
   );
 }
 
-export function ServicesDeckSection() {
+function Intro(p: Props) {
+  return (
+    <div className="px-5 pt-20 text-center lg:pt-28">
+      <Image src="/images/ipolygon-mark.webp" alt="" width={34} height={47} className="mx-auto h-11 w-auto" />
+      <MaskedHeading
+        text={p.heading}
+        tint={p.ending}
+        className="mx-auto mt-6 max-w-[17ch] text-[40px] sm:text-[60px]"
+      />
+      <p className="mx-auto mt-5 max-w-[44ch] text-lg leading-relaxed text-muted">{p.sub}</p>
+    </div>
+  );
+}
+
+export function ServicesDeckSection(p: Props) {
+  return useEditMode() ? <StillDeck {...p} /> : <Deck {...p} />;
+}
+
+/** In the studio: the three cards side by side, each above its own words, with nothing pinned. */
+function StillDeck(p: Props) {
+  return (
+    <section className="bg-cream pb-20">
+      <Intro {...p} />
+      <ul className="mx-auto mt-14 grid max-w-[1360px] gap-8 px-6 md:grid-cols-3">
+        {cardsOf(p).map((card, i) => (
+          <li key={i}>
+            <div className="relative mb-6 aspect-[10/9] overflow-hidden round-32">
+              <Showcase scene={card.scene} />
+            </div>
+            <Words card={card} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function Deck(p: Props) {
+  const cards = cardsOf(p);
   const runway = useRef<HTMLDivElement>(null);
   const lenis = useLenis();
   const [active, setActive] = useState(0);
@@ -103,20 +161,12 @@ export function ServicesDeckSection() {
     lenis?.scrollTo(top + rests[i] * (el.offsetHeight - window.innerHeight), { duration: 1.1 });
   }
 
-  const service = services[active];
+  const card = cards[active];
   const onRight = active % 2 === 1;
 
   return (
-    <section id="services" className="bg-cream">
-      <div className="px-5 pt-20 text-center lg:pt-28">
-        <Image src="/images/ipolygon-mark.webp" alt="" width={34} height={47} className="mx-auto h-11 w-auto" />
-        <MaskedHeading
-          text={servicesIntro.heading}
-          tint="help your business grow."
-          className="mx-auto mt-6 max-w-[17ch] text-[40px] sm:text-[60px]"
-        />
-        <p className="mx-auto mt-5 max-w-[44ch] text-lg leading-relaxed text-muted">{servicesIntro.sub}</p>
-      </div>
+    <section id="services" data-part="Services" className="bg-cream">
+      <Intro {...p} />
 
       {/* The first card starts close under the heading instead of half a screen below it. */}
       <div ref={runway} className="relative h-[340vh] lg:mt-[min(0px,calc(64px-max(50vh-260px,100px)))] short:hidden">
@@ -125,33 +175,33 @@ export function ServicesDeckSection() {
             <div className="flex min-h-[236px] flex-col justify-end lg:col-span-3 lg:justify-center">
               <AnimatePresence mode="wait" initial={false}>
                 {onRight ? (
-                  <div key={service.id} className="lg:hidden">
-                    <Copy service={service} />
+                  <div key={active} className="lg:hidden">
+                    <Copy card={card} />
                   </div>
                 ) : (
-                  <Copy key={service.id} service={service} />
+                  <Copy key={active} card={card} />
                 )}
               </AnimatePresence>
             </div>
             <div className="lg:col-span-6">
               <div className="relative h-[min(40vh,460px)] w-full lg:h-[min(520px,calc(100vh-200px))]">
-                {services.map((s, i) => (
-                  <DeckCard key={s.id} service={s} index={i} progress={scrollYProgress} />
+                {cards.map((c, i) => (
+                  <DeckCard key={i} card={c} index={i} progress={scrollYProgress} />
                 ))}
               </div>
             </div>
             <div className="hidden lg:col-span-3 lg:block">
               <AnimatePresence mode="wait" initial={false}>
-                {onRight && <Copy key={service.id} service={service} />}
+                {onRight && <Copy key={active} card={card} />}
               </AnimatePresence>
             </div>
           </div>
           <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1 lg:bottom-6">
-            {services.map((s, i) => (
+            {cards.map((c, i) => (
               <button
-                key={s.id}
+                key={i}
                 type="button"
-                aria-label={`Show ${s.name}`}
+                aria-label={`Show ${c.name}`}
                 aria-current={i === active ? "step" : undefined}
                 onClick={() => goTo(i)}
                 className="group cursor-pointer px-1 py-3"
@@ -169,12 +219,13 @@ export function ServicesDeckSection() {
 
       {/* Very short windows, such as a phone on its side, get a plain list. */}
       <ul className="hidden space-y-10 px-6 py-14 short:block">
-        {services.map((s) => (
-          <li key={s.id}>
-            <h3 className="display text-[30px]">{s.headline}</h3>
-            <p className="mt-3 max-w-[50ch] text-muted">{s.short}</p>
-            <Link href={s.href} className="mt-3 inline-block font-semibold text-accent">
-              Learn More<span className="sr-only"> about {s.name}</span>
+        {cards.map((c, i) => (
+          <li key={i}>
+            <h3 className="display text-[30px]">{c.headline}</h3>
+            <p className="mt-3 max-w-[50ch] text-muted">{c.text}</p>
+            <Link href={c.link} className="mt-3 inline-block font-semibold text-accent">
+              {c.button}
+              <span className="sr-only"> about {c.name}</span>
             </Link>
           </li>
         ))}

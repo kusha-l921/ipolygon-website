@@ -17,6 +17,19 @@ const nextConfig: NextConfig = {
       { source: "/digital-media-buying-selling", destination: "/services", permanent: true },
     ];
   },
+  // The studio stays out of search engines and caches, and loads styles from this site only.
+  async headers() {
+    return [
+      {
+        source: "/studio",
+        headers: [
+          { key: "Cache-Control", value: "no-store" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+          { key: "Content-Security-Policy", value: "style-src 'self' 'unsafe-inline'; frame-ancestors 'none'" },
+        ],
+      },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {

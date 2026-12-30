@@ -11,10 +11,11 @@ import {
 } from "framer-motion";
 import { usePrefersStill } from "@/hooks/usePrefersStill";
 import { Check } from "lucide-react";
-import { impact } from "@/data/siteContent";
 import { MaskedHeading } from "@/components/motion/MaskedHeading";
 import type { PictureName } from "@/lib/media";
 import { EditorialImage } from "@/components/ui/EditorialImage";
+import { useEditMode } from "@/components/studio/EditMode";
+import type { BlockProps } from "@/lib/studio/blocks";
 
 const WIDTH = 300;
 const HEIGHT = 268;
@@ -46,53 +47,39 @@ function Line({ children }: { children: ReactNode }) {
   );
 }
 
-/* In order: bottom right, bottom left, top left, top right. */
-const vignettes: Vignette[] = [
+function Growth() {
+  return (
+    <svg viewBox="0 0 170 40" aria-hidden className="mt-3 w-full">
+      <motion.path
+        initial={{ pathLength: 0 }}
+        whileInView={{ pathLength: 1 }}
+        viewport={{ once: true }}
+        transition={{ duration: 1.6, delay: 0.3 }}
+        d="M2 36C40 34 52 26 78 25S124 16 140 11 158 5 166 4"
+        fill="none"
+        stroke="var(--color-accent-bright)"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+      <circle cx="166" cy="4" r="4" fill="var(--color-accent-bright)" />
+    </svg>
+  );
+}
+
+type Props = BlockProps<"CircularRevolutionSection">;
+
+/** In order: bottom right, bottom left, top left, top right. */
+const vignettesOf = ({ reach, clients, growth, team }: Props): Vignette[] => [
+  { ...reach, side: "right", body: <Line>{reach.note}</Line> },
+  { ...clients, side: "left", body: <Line>{clients.note}</Line> },
+  { ...growth, side: "left", body: <Growth /> },
   {
-    picture: "reach",
+    ...team,
     side: "right",
-    big: "10M+",
-    small: "Real Eyes Reached",
-    body: <Line>Visits to our clients</Line>,
-  },
-  {
-    picture: "clients",
-    side: "left",
-    big: "100+",
-    small: "Businesses Helped",
-    body: <Line>They trusted us to grow</Line>,
-  },
-  {
-    picture: "growth",
-    side: "left",
-    big: "1M+",
-    small: "Revenue Generated",
-    body: (
-      <svg viewBox="0 0 170 40" aria-hidden className="mt-3 w-full">
-        <motion.path
-          initial={{ pathLength: 0 }}
-          whileInView={{ pathLength: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 1.6, delay: 0.3 }}
-          d="M2 36C40 34 52 26 78 25S124 16 140 11 158 5 166 4"
-          fill="none"
-          stroke="var(--color-accent-bright)"
-          strokeWidth="3"
-          strokeLinecap="round"
-        />
-        <circle cx="166" cy="4" r="4" fill="var(--color-accent-bright)" />
-      </svg>
-    ),
-  },
-  {
-    picture: "team",
-    side: "right",
-    big: "One",
-    small: "Dedicated Team",
     body: (
       <ul className="mt-3 space-y-1.5 border-t border-line pt-3 text-[13px]">
-        {["Marketing", "Social Media", "Brand & Design"].map((name) => (
-          <li key={name} className="flex items-center justify-between">
+        {[team.item1, team.item2, team.item3].map((name, i) => (
+          <li key={i} className="flex items-center justify-between">
             {name} <Check aria-hidden size={14} strokeWidth={3} className="text-accent" />
           </li>
         ))}
@@ -107,7 +94,7 @@ function VignetteCard({ v, drift, zoom }: { v: Vignette; drift?: MotionValue<num
   return (
     <div className="relative" style={{ width: WIDTH, height: HEIGHT }}>
       <div
-        className={`absolute top-0 h-[204px] w-[244px] overflow-hidden rounded-[22px] ${left ? "left-0" : "right-0"}`}
+        className={`absolute top-0 h-[204px] w-[244px] overflow-hidden round-22 ${left ? "left-0" : "right-0"}`}
       >
         <motion.div style={{ scale: zoom }} className="absolute inset-0">
           <EditorialImage name={v.picture} sizes="380px" />
@@ -115,7 +102,7 @@ function VignetteCard({ v, drift, zoom }: { v: Vignette; drift?: MotionValue<num
       </div>
       <motion.div
         style={{ x: drift }}
-        className={`absolute bottom-0 w-[232px] panel rounded-[16px] p-5 ${left ? "right-0" : "left-0"}`}
+        className={`absolute bottom-0 w-[232px] panel round-16 p-5 ${left ? "right-0" : "left-0"}`}
       >
         <p className="font-serif text-[36px] leading-none tracking-[-0.03em] whitespace-nowrap">{v.big}</p>
         <p className="mt-2 text-[14px] font-semibold">{v.small}</p>
@@ -160,8 +147,29 @@ function Orbiting({
   );
 }
 
+export function RevolutionSection(p: Props) {
+  return useEditMode() ? <StillRevolution {...p} /> : <Revolution {...p} />;
+}
+
+/** In the studio: the statement above its four cards, with nothing pinned. */
+function StillRevolution(p: Props) {
+  return (
+    <section className="on-dark bg-navy px-6 py-20 text-cream">
+      <MaskedHeading text={p.heading} tint={p.ending} className="text-center text-[44px]" />
+      <ul className="mx-auto mt-14 flex max-w-[760px] flex-wrap justify-center gap-10">
+        {vignettesOf(p).map((v, i) => (
+          <li key={i}>
+            <VignetteCard v={v} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 /** Four layered cards grow in from a distance and revolve around a fixed statement. No visible track. */
-export function RevolutionSection() {
+function Revolution(p: Props) {
+  const vignettes = vignettesOf(p);
   const sectionRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const reduced = usePrefersStill();
@@ -189,13 +197,13 @@ export function RevolutionSection() {
   }, [radiusX, radiusY, fit]);
 
   return (
-    <section aria-label="Our impact" className="on-dark bg-navy text-cream">
+    <section aria-label="Our impact" data-part="Impact" className="on-dark bg-navy text-cream">
       <div ref={sectionRef} className="relative h-[280vh] compact:hidden">
         <div ref={stageRef} className="sticky top-0 flex h-screen w-full items-center justify-center overflow-hidden">
           <ul>
             {vignettes.map((v, i) => (
               <Orbiting
-                key={v.small}
+                key={i}
                 v={v}
                 index={i}
                 progress={smoothProgress}
@@ -206,18 +214,18 @@ export function RevolutionSection() {
             ))}
           </ul>
           <MaskedHeading
-            text={impact.heading}
-            tint="growing businesses."
+            text={p.heading}
+            tint={p.ending}
             className="relative z-20 max-w-[320px] text-center text-[38px] lg:max-w-none lg:text-[clamp(34px,min(3.4vw,5.7vh),58px)]"
           />
         </div>
       </div>
 
       <div className="hidden px-5 py-20 compact:block">
-        <MaskedHeading text={impact.heading} tint="growing businesses." className="text-center text-[36px]" />
+        <MaskedHeading text={p.heading} tint={p.ending} className="text-center text-[36px]" />
         <ul className="mx-auto mt-12 flex max-w-xl flex-col gap-8">
           {vignettes.map((v, i) => (
-            <li key={v.small} className={i % 2 ? "self-end" : "self-start"}>
+            <li key={i} className={i % 2 ? "self-end" : "self-start"}>
               <VignetteCard v={v} />
             </li>
           ))}

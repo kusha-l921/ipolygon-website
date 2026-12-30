@@ -29,7 +29,7 @@ function Lines({ open }: { open: boolean }) {
 /** Dot and the name of what is on screen. The longest name keeps the width steady. */
 function WhereAmI({ label, widest }: { label: string; widest: string }) {
   return (
-    <div className="hidden items-center gap-2.5 pr-3 pl-4 text-[14px] text-[#FAF9F6]/70 md:flex">
+    <div className="hidden items-center gap-2.5 pr-3 pl-4 text-[14px] text-ivory/70 md:flex">
       <span aria-hidden className="size-1.5 rounded-full bg-accent-soft" />
       <span className="grid whitespace-nowrap">
         <span aria-hidden className="invisible col-start-1 row-start-1">
@@ -73,7 +73,7 @@ export function Navbar() {
   useEffect(() => {
     if (!open) return;
     lenis?.stop();
-    const behind = [document.getElementById("main"), document.querySelector("footer")];
+    const behind = ["#main", "footer", "#studio-pill"].map((name) => document.querySelector(name));
     behind.forEach((el) => el?.setAttribute("inert", ""));
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpenOn(null);
@@ -130,7 +130,7 @@ export function Navbar() {
             <span
               aria-hidden
               className={`absolute inset-0 rounded-full border backdrop-blur-md transition-[opacity,transform] duration-500 ease-out-soft ${
-                dark ? "border-white/10 bg-[#161F29]/75" : "border-navy-deep/10 bg-[#FAF9F6]/80"
+                dark ? "border-white/10 bg-navy-deep/75" : "border-navy-deep/10 bg-ivory/80"
               } ${scrolled && !open ? "" : "scale-90 opacity-0"}`}
             />
             <span className="relative grid">
@@ -159,7 +159,7 @@ export function Navbar() {
                 clipPath: corner ? "inset(0% 0% 0% 0% round 999px)" : "inset(0% 0% 0% 100% round 999px)",
               }}
               transition={morph}
-              className="absolute inset-0 rounded-full border border-white/10 bg-[#161F29]/92 backdrop-blur-md"
+              className="absolute inset-0 rounded-full border border-white/10 bg-navy-deep/92 backdrop-blur-md"
             />
             <div
               className={`relative flex items-center transition-[opacity,transform,visibility] duration-500 ease-out-soft ${
@@ -176,7 +176,7 @@ export function Navbar() {
                 aria-controls="studio-menu"
                 onClick={() => setOpenOn(open ? null : pathname)}
                 className={`mr-1 flex h-11 cursor-pointer items-center gap-3 rounded-full px-3 text-[15px] font-medium transition-[background-color,color,scale] duration-300 active:scale-95 sm:px-4 ${
-                  corner ? "text-[#FAF9F6] hover:bg-white/10" : "text-[#FAF9F6] over-light:text-navy-deep"
+                  corner ? "text-ivory hover:bg-white/10" : "text-ivory over-light:text-navy-deep"
                 }`}
               >
                 <span aria-hidden className="hidden sm:grid">
@@ -193,7 +193,7 @@ export function Navbar() {
             <Link
               href="/contact"
               onClick={() => pick("/contact")}
-              className="group relative inline-flex h-11 items-center gap-2 rounded-full bg-accent px-4 text-[14px] font-medium whitespace-nowrap text-[#FAF9F6] transition-colors duration-200 hover:bg-accent-hover sm:px-5 sm:text-[15px]"
+              className="group relative inline-flex h-11 items-center gap-2 rounded-full bg-accent px-4 text-[14px] font-medium whitespace-nowrap text-ivory transition-colors duration-200 hover:bg-accent-hover sm:px-5 sm:text-[15px]"
             >
               Contact Us
               <span className="max-[359px]:hidden">

@@ -14,7 +14,7 @@ const ease = [0.22, 1, 0.36, 1] as const;
 function Details({ className = "" }: { className?: string }) {
   const line = "transition-colors duration-200 hover:text-accent-soft";
   return (
-    <address className={`space-y-1.5 text-[15px] text-[#FAF9F6]/70 not-italic ${className}`}>
+    <address className={`space-y-1.5 text-[15px] text-ivory/70 not-italic ${className}`}>
       <p>
         <a href={`mailto:${company.email}`} className={line}>
           {company.email}
@@ -52,7 +52,7 @@ export function StudioMenu({ pathname, onPick }: { pathname: string; onPick: (hr
       exit={closed}
       transition={{ duration: 0.65, ease }}
       data-lenis-prevent
-      className="fixed inset-0 z-40 on-dark overflow-x-hidden overflow-y-auto bg-[#161F29] text-[#FAF9F6]"
+      className="fixed inset-0 z-40 on-dark overflow-x-hidden overflow-y-auto bg-navy-deep text-ivory"
     >
       <div className="mx-auto grid min-h-full max-w-[1480px] content-center gap-x-12 px-6 pt-28 pb-10 lg:grid-cols-12 lg:px-10 lg:pt-24">
         <nav aria-label="Menu" className="self-center lg:col-span-7">
@@ -65,7 +65,7 @@ export function StudioMenu({ pathname, onPick }: { pathname: string; onPick: (hr
                   onClick={() => onPick(l.href)}
                   className="group/big flex w-fit items-baseline gap-4 lg:gap-7"
                 >
-                  <span className="w-6 shrink-0 font-mono text-[12px] text-[#FAF9F6]/55">0{i + 1}</span>
+                  <span className="w-6 shrink-0 font-mono text-[12px] text-ivory/55">0{i + 1}</span>
                   <span className="grid font-serif text-[clamp(2.6rem,min(6vw,10.5vh),5.6rem)] leading-[1.12] tracking-[-0.03em] transition-transform duration-500 ease-out-soft group-hover/big:translate-x-4">
                     <span
                       className={`col-start-1 row-start-1 transition-opacity duration-300 group-hover/big:opacity-0 ${
@@ -92,7 +92,7 @@ export function StudioMenu({ pathname, onPick }: { pathname: string; onPick: (hr
                           href={s.href}
                           aria-current={pathname === s.href ? "page" : undefined}
                           onClick={() => onPick(s.href)}
-                          className="group/sub flex items-center py-2 text-[17px] text-[#FAF9F6]/70 transition-colors duration-200 hover:text-accent-soft aria-[current=page]:text-accent-soft"
+                          className="group/sub flex items-center py-2 text-[17px] text-ivory/70 transition-colors duration-200 hover:text-accent-soft aria-[current=page]:text-accent-soft"
                         >
                           <span className="transition-transform duration-300 ease-out-soft group-hover/sub:translate-x-1.5">
                             {s.name}
@@ -111,7 +111,7 @@ export function StudioMenu({ pathname, onPick }: { pathname: string; onPick: (hr
         </nav>
 
         <motion.div {...rise(3)} className="hidden self-center lg:col-span-5 lg:block">
-          <div className="relative h-[min(40vh,400px)] overflow-hidden rounded-[20px] bg-navy">
+          <div className="relative h-[min(40vh,400px)] overflow-hidden round-20 bg-navy">
             {/* All four stay loaded, so changing between them never flashes. */}
             {menuLinks.map((l) => (
               <motion.div

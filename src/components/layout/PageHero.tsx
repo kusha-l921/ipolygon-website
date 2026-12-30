@@ -10,17 +10,18 @@ export function PageHero({
   title,
   text,
   picture,
-  light = false,
+  tone = "dark",
   children,
 }: {
   label: string;
   title: string;
   text?: string;
   picture: PictureName;
-  /** For bright pictures: dark text on a pale veil. */
-  light?: boolean;
+  /** "light" is for bright pictures: dark text on a pale veil. */
+  tone?: "dark" | "light";
   children?: ReactNode;
 }) {
+  const light = tone === "light";
   return (
     <HeroShell
       backdrop={

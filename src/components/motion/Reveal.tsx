@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import type { ReactNode } from "react";
+import { useEditMode } from "@/components/studio/EditMode";
 
 /** Starts just before the block enters the screen, so there is never a blank gap. */
 export function Reveal({
@@ -13,6 +14,7 @@ export function Reveal({
   className?: string;
   delay?: number;
 }) {
+  if (useEditMode()) return <div className={className}>{children}</div>;
   return (
     <motion.div
       data-reveal

@@ -13,7 +13,10 @@
 
 /* The page on screen opens on a bright picture, so the header above it turns dark.
    Visited pages stay in the document with display: none, and must not count. */
-@custom-variant over-light (body:has([data-page-top="light"]:not([style*="display: none"])) &);
+@custom-variant over-light (body:has([data-page-top="light"]:not([style*="display: none"], [style*="display: none"] *)) &);
+
+/* Inside the studio, sections stand still at a fixed height. Never matches on the public site. */
+@custom-variant editing (&:is([data-editing] *));
 
 @theme {
   /* iPolygon palette. */
@@ -22,6 +25,10 @@
   --color-sand: #ddd2bf;
   --color-navy: #233140;
   --color-navy-deep: #161f29;
+  /* Shade laid over photos, light words on navy, and white panels. */
+  --color-shade: #0f1722;
+  --color-ivory: #faf9f6;
+  --color-card: #fffdf9;
   /* Cobalt. The first three are for solid shapes, and for text on light surfaces.
      On navy, text, icons and thin lines use accent-soft, because the others are too dark there. */
   --color-accent: #0038e8;
@@ -46,7 +53,16 @@
   --font-serif: var(--font-fraunces), Georgia, serif;
 }
 
+/* Corners in px. The studio scales them all together through --round. */
+@utility round-* {
+  border-radius: calc(--value(integer) * 1px * var(--round));
+}
+
 @layer base {
+  :root {
+    --round: 1;
+  }
+
   html,
   body {
     overflow-x: clip;
@@ -117,7 +133,7 @@ html.lenis.lenis-stopped:not(.lenis-autoToggle) {
 /* White panel with a hairline and a soft, low shadow. */
 @utility panel {
   border: 1px solid var(--color-line);
-  background: var(--color-paper);
+  background: var(--color-card);
   color: var(--color-ink);
   box-shadow:
     0 1px 1px rgb(35 49 64 / 0.04),

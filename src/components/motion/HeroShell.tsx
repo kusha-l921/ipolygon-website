@@ -14,6 +14,7 @@ export function HeroShell({
   className = "",
   under = "bg-paper",
   light = false,
+  part,
 }: {
   backdrop: ReactNode;
   children: ReactNode;
@@ -21,6 +22,8 @@ export function HeroShell({
   /** Colour of the section below, seen behind the rounded corners. */
   under?: string;
   light?: boolean;
+  /** Name shown in the header while this section is on screen. */
+  part?: string;
 }) {
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
@@ -32,7 +35,7 @@ export function HeroShell({
   const textOpacity = useScrub(scrollYProgress, [0.1, 0.72], [1, 0], 1);
 
   return (
-    <section ref={ref} data-page-top={light ? "light" : "dark"} className={under}>
+    <section ref={ref} data-page-top={light ? "light" : "dark"} data-part={part} className={under}>
       <motion.div
         style={{ clipPath, scale }}
         className={`relative origin-bottom overflow-hidden ${light ? "bg-cream text-ink" : "on-dark bg-navy-deep text-cream"} ${className}`}

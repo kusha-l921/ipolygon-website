@@ -7,7 +7,7 @@ import { ChevronDown } from "lucide-react";
 import { allServices, serviceLinks } from "./links";
 
 const linkClass =
-  "group/link relative flex h-11 cursor-pointer items-center gap-1 px-4 text-[15px] font-medium text-[#FAF9F6] over-light:text-navy-deep";
+  "group/link relative flex h-11 cursor-pointer items-center gap-1 px-4 text-[15px] font-medium text-ivory over-light:text-navy-deep";
 
 function Underline({ active }: { active: boolean }) {
   return (
@@ -93,14 +93,14 @@ function ServicesMenu({ pathname }: { pathname: string }) {
             transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
             className="absolute top-full left-1/2 -ml-[170px] w-[340px] pt-2"
           >
-            <ul className="rounded-[18px] border border-white/10 bg-[#161F29] p-2 text-[#FAF9F6] shadow-[0_24px_50px_-20px_rgb(10_15_20/0.7)]">
+            <ul className="round-18 border border-white/10 bg-navy-deep p-2 text-ivory shadow-[0_24px_50px_-20px_rgb(10_15_20/0.7)]">
               {[allServices, ...serviceLinks].map((l) => (
                 <li key={l.href}>
                   <Link
                     href={l.href}
                     aria-current={pathname === l.href ? "page" : undefined}
                     onClick={() => setOpen(false)}
-                    className="group/item block rounded-[12px] px-4 py-3 transition-colors duration-200 hover:bg-white/6"
+                    className="group/item block round-12 px-4 py-3 transition-colors duration-200 hover:bg-white/6"
                   >
                     <span className="flex items-center gap-2.5 font-serif text-[19px] leading-tight">
                       {l.name}
@@ -111,7 +111,7 @@ function ServicesMenu({ pathname }: { pathname: string }) {
                         }`}
                       />
                     </span>
-                    <span className="mt-1 block text-[14px] text-[#FAF9F6]/65">{l.note}</span>
+                    <span className="mt-1 block text-[14px] text-ivory/65">{l.note}</span>
                   </Link>
                 </li>
               ))}

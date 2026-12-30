@@ -1,11 +1,12 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { reach } from "@/data/siteContent";
 import { farDots, indiaDots, landRings, mapSize, mumbai } from "@/data/landDots";
 import { MaskedHeading } from "@/components/motion/MaskedHeading";
 import { Reveal } from "@/components/motion/Reveal";
 import { ButtonLink } from "@/components/ui/Button";
+import { useEditMode } from "@/components/studio/EditMode";
+import type { BlockProps } from "@/lib/studio/blocks";
 
 const origin = { transformOrigin: `${mumbai[0]}px ${mumbai[1]}px` };
 const spread = (i: number) => ({
@@ -19,24 +20,25 @@ const flash = (i: number) => ({
 });
 
 /** World map made of dots. It spreads outwards from Mumbai as it scrolls into view, and a wave of light follows. */
-export function ReachSection() {
+export function ReachSection(p: BlockProps<"DotMatrixReachSection">) {
+  const editing = useEditMode();
   return (
-    <section className="overflow-hidden bg-paper py-24 lg:py-32">
+    <section data-part="Impact" className="overflow-hidden bg-paper py-24 lg:py-32">
       <div className="px-5 text-center">
         <MaskedHeading
-          text={reach.heading}
-          tint="from Mumbai and beyond."
+          text={p.heading}
+          tint={p.ending}
           className="mx-auto max-w-[18ch] text-[40px] sm:text-[60px]"
         />
         <Reveal>
-          <p className="mx-auto mt-5 max-w-[54ch] text-balance text-lg leading-relaxed text-muted">{reach.sub}</p>
+          <p className="mx-auto mt-5 max-w-[54ch] text-balance text-lg leading-relaxed text-muted">{p.sub}</p>
         </Reveal>
       </div>
       <motion.svg
         viewBox={`0 0 ${mapSize[0]} ${mapSize[1]}`}
         role="img"
         aria-label="Dotted world map with Mumbai, India highlighted"
-        initial="hidden"
+        initial={editing ? "shown" : "hidden"}
         whileInView="shown"
         viewport={{ once: true, amount: 0.3 }}
         className="mt-10 -ml-[84%] block w-[190%] max-w-none sm:mx-auto sm:w-[min(94%,1240px)] lg:mt-14"
@@ -93,8 +95,8 @@ export function ReachSection() {
         </g>
       </motion.svg>
       <div className="mt-10 text-center lg:mt-14">
-        <ButtonLink href="/about" variant="dark">
-          Read More About Us
+        <ButtonLink href={p.link} variant="dark">
+          {p.button}
         </ButtonLink>
       </div>
     </section>

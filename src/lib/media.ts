@@ -60,6 +60,8 @@ export const pictureAlts: Partial<Record<PictureName, string>> = {
   post: "Coffee with latte art in a black cup",
   postServices: "Ceramic coffee dripper on a stack of magazines",
   postStory: "Sculpted ceramic vase on a stone beside dried grass",
+  studio: "Sunlit creative studio with a long white work table, plants and tall windows",
+  loft: "People talking at tables in a bright loft studio with tall windows",
   numbers: "Two colleagues going through a notebook together beside a bright window",
   oneRoof: "Creative and marketing team working side by side at one desk",
   simple: "Two people talking over coffee at a small white table",
