@@ -4,12 +4,12 @@ import { useEffect, useRef, type ReactNode } from "react";
 import {
   motion,
   useMotionValue,
-  useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
   type MotionValue,
 } from "framer-motion";
+import { usePrefersStill } from "@/hooks/usePrefersStill";
 import { Check } from "lucide-react";
 import { impact } from "@/data/siteContent";
 import { MaskedHeading } from "@/components/motion/MaskedHeading";
@@ -164,7 +164,7 @@ function Orbiting({
 export function RevolutionSection() {
   const sectionRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
-  const reduced = useReducedMotion();
+  const reduced = usePrefersStill();
   const radiusX = useMotionValue(520);
   const radiusY = useMotionValue(300);
   const fit = useMotionValue(1);
@@ -179,7 +179,7 @@ export function RevolutionSection() {
     if (!stage) return;
     const observer = new ResizeObserver(() => {
       const { clientWidth: w, clientHeight: h } = stage;
-      const f = Math.min(1.05, Math.max(0.6, Math.min(w / 1440, h / 860)));
+      const f = Math.min(1.05, Math.max(0.6, Math.min(w / 1440, h / 940)));
       fit.set(f);
       radiusX.set(Math.min(w * 0.41, 660, w / 2 - (WIDTH / 2) * f - 12));
       radiusY.set(Math.min(h * 0.36, 350, h / 2 - (HEIGHT / 2) * f - 8));

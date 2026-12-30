@@ -55,6 +55,32 @@ def trace(scene, w, h, spp, u, name):
     return np.fromfile(path, "f4").reshape(h, w, 3)
 
 
+def soften(a, reach, axis):
+    """Bell-shaped blur along one axis, built from three running averages."""
+    r = max(1, round(reach))
+    a = np.moveaxis(a, axis, 0).astype("f8")
+    for _ in range(3):
+        padded = np.concatenate([np.repeat(a[:1], r + 1, 0), a, np.repeat(a[-1:], r, 0)]).cumsum(0)
+        a = (padded[2 * r + 1:] - padded[:-2 * r - 1]) / (2 * r + 1)
+    return np.moveaxis(a, 0, axis)
+
+
+def tidy(light, scene):
+    """Removes the last grain where a surface is plain, following the upright lines of the scene."""
+    h = light.shape[0]
+    if scene == "cta":  # ribs run straight up and down
+        return soften(light, h / 60, 0).astype("f4")
+    if scene == "hero":  # the red panel
+        red = (light[..., 0] > 1.3 * light[..., 1:].max(axis=2)) & (light[..., 0] > 0.01)
+        m = red[..., None].astype("f8")
+        m[:, : int(light.shape[1] * 0.6)] = 0
+        near = soften(soften(m, h / 240, 0), h / 240, 1)  # takes in bright specks inside the panel
+        smooth = lambda a: soften(soften(a, h / 45, 0), h / 360, 1)
+        weight = smooth(m)
+        return np.where((m > 0) | (near > 0.6), smooth(light * m) / np.maximum(weight, 1e-6), light).astype("f4")
+    return light
+
+
 def grade(light, exposure):
     x = 1 - np.exp(-1.15 * exposure * np.maximum(light, 0))
     x = x ** (1 / 2.2)
@@ -78,7 +104,7 @@ if mode in ("preview", "stills"):
             img = Image.fromarray(to_bytes(grade(trace(scene, w, h, spp, START, "p-" + name), ex)))
             tile = Image.new("RGB", (480, 360)); tile.paste(img); tiles.append(tile)
         else:
-            Image.fromarray(to_bytes(grade(trace(scene, w, h, spp, START, "s-" + name), ex))).save(
+            Image.fromarray(to_bytes(grade(tidy(trace(scene, w, h, spp, START, "s-" + name), scene), ex))).save(
                 os.path.join(out, name + ".webp"), quality=88, method=6)
             print("saved", name, flush=True)
     if tiles:
@@ -97,12 +123,25 @@ if mode == "films":
         places = [(START + i / count) % 1 for i in range(count)] if ring else [i / (count - 1) for i in range(count)]
         keys = []
         for i, u in enumerate(places):
-            keys.append(trace(scene, w, h, spp, u, f"f-{name}-{i:02d}"))
+            keys.append(tidy(trace(scene, w, h, spp, u, f"f-{name}-{i:02d}"), scene))
             print(name, i + 1, "of", count, flush=True)
+        # films use fewer samples than their poster, which leaves them a touch darker: bring the two level
+        sw, sh, sspp = STILLS[still][1:4]
+        first = 0 if ring else START * (count - 1)
+        a, k = int(first), first - int(first)
+        start = keys[a] * (1 - k) + keys[min(a + 1, count - 1)] * k
+        level = tidy(trace(scene, sw, sh, sspp, START, "s-" + still), scene).mean((0, 1)) / start.mean((0, 1))
+        keys = [key * level.astype("f4") for key in keys]
+        if name == "cta-ambient":  # soft enough that its poster can be the first frame itself
+            frame = keys[a] * (1 - k) + keys[min(a + 1, count - 1)] * k
+            Image.fromarray(to_bytes(grade(frame, ex))).resize((sw, sh), Image.LANCZOS).save(
+                os.path.join(out, still + ".webp"), quality=88, method=6)
         total = FPS * SECONDS
         film = imageio_ffmpeg.write_frames(
             os.path.join(out, name + ".mp4"), (w, h), fps=FPS, codec="libx264", pix_fmt_out="yuv420p", macro_block_size=8,
-            quality=None, output_params=["-crf", "21", "-preset", "slow", "-movflags", "+faststart", "-an"])
+            quality=None, output_params=[
+                "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-colorspace", "bt709", "-color_primaries", "bt709",
+                "-color_trc", "bt709", "-color_range", "tv", "-crf", "21", "-preset", "slow", "-movflags", "+faststart", "-an"])
         film.send(None)
         shift = math.acos(1 - 2 * START)
         for f in range(total):

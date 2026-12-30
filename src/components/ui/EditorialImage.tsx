@@ -4,13 +4,13 @@ import { useRef } from "react";
 import Image from "next/image";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { usePrefersStill } from "@/hooks/usePrefersStill";
-import { pictures, type PictureName } from "@/lib/media";
+import { pictureAlts, pictures, type PictureName } from "@/lib/media";
 
 /** Picture that fills its parent. With `drift`, it moves slightly slower than the page. */
 export function EditorialImage({
   name,
   sizes,
-  alt = "",
+  alt = pictureAlts[name] ?? "",
   drift = false,
   preload = false,
   className = "",

@@ -2,191 +2,211 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion, useSpring } from "framer-motion";
 import { useLenis } from "lenis/react";
-import { ChevronDown, Menu, X } from "lucide-react";
-import { services } from "@/data/siteContent";
-import { Arrow, ButtonLink } from "@/components/ui/Button";
+import { usePrefersStill } from "@/hooks/usePrefersStill";
+import { Arrow } from "@/components/ui/Button";
 import { Logo } from "@/components/ui/Logo";
+import { pageName } from "./header/links";
+import { StudioMenu } from "./header/StudioMenu";
+import { TopNav } from "./header/TopNav";
+import { useHeaderScroll, useHomePart } from "./header/useHeaderState";
 
-const serviceLinks = [
-  { href: "/services", name: "All Services" },
-  ...services.map((s) => ({ href: s.href, name: s.name })),
-];
+const morph = { duration: 0.6, ease: [0.22, 1, 0.36, 1] } as const;
 
+/** Two lines that turn into a cross. */
+function Lines({ open }: { open: boolean }) {
+  const line = "absolute left-0 h-[1.5px] w-5 rounded-full bg-current transition-transform duration-500 ease-out-soft";
+  return (
+    <span aria-hidden className="relative block h-2.5 w-5">
+      <span className={`${line} top-0 ${open ? "translate-y-[4.25px] rotate-45" : ""}`} />
+      <span className={`${line} bottom-0 ${open ? "-translate-y-[4.25px] -rotate-45" : ""}`} />
+    </span>
+  );
+}
+
+/** Dot and the name of what is on screen. The longest name keeps the width steady. */
+function WhereAmI({ label, widest }: { label: string; widest: string }) {
+  return (
+    <div className="hidden items-center gap-2.5 pr-3 pl-4 text-[14px] text-[#FAF9F6]/70 md:flex">
+      <span aria-hidden className="size-1.5 rounded-full bg-accent-soft" />
+      <span className="grid whitespace-nowrap">
+        <span aria-hidden className="invisible col-start-1 row-start-1">
+          {widest}
+        </span>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.span
+            key={label}
+            initial={{ opacity: 0, y: 7 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -7 }}
+            transition={{ duration: 0.2 }}
+            className="col-start-1 row-start-1"
+          >
+            {label}
+          </motion.span>
+        </AnimatePresence>
+      </span>
+    </div>
+  );
+}
+
+/**
+ * At the top of a page: logo, links and one button on the bare picture.
+ * After 80px: a logo in one corner, a control in the other, and a reading line along the top edge.
+ */
 export function Navbar() {
   const pathname = usePathname();
   const lenis = useLenis();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [servicesOpen, setServicesOpen] = useState(false);
-  const servicesButton = useRef<HTMLButtonElement>(null);
-  const menuButton = useRef<HTMLButtonElement>(null);
+  const still = usePrefersStill();
+  const { scrolled, dark, scrollYProgress } = useHeaderScroll(pathname);
+  const part = useHomePart(pathname);
+  const smooth = useSpring(scrollYProgress, { stiffness: 160, damping: 32, restDelta: 0.0005 });
+
+  // The menu belongs to the page it was opened on, so arriving anywhere else closes it.
+  const [openOn, setOpenOn] = useState<string | null>(null);
+  if (openOn !== null && openOn !== pathname) setOpenOn(null);
+  const open = openOn === pathname;
+  const corner = scrolled || open;
 
   useEffect(() => {
-    if (!menuOpen) return;
+    if (!open) return;
     lenis?.stop();
-    const wide = window.matchMedia("(min-width: 1024px)");
-    const close = () => setMenuOpen(false);
+    const behind = [document.getElementById("main"), document.querySelector("footer")];
+    behind.forEach((el) => el?.setAttribute("inert", ""));
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      close();
-      menuButton.current?.focus();
+      if (e.key === "Escape") setOpenOn(null);
     };
-    wide.addEventListener("change", close);
     window.addEventListener("keydown", onKey);
     return () => {
       lenis?.start();
-      wide.removeEventListener("change", close);
+      behind.forEach((el) => el?.removeAttribute("inert"));
       window.removeEventListener("keydown", onKey);
     };
-  }, [menuOpen, lenis]);
+  }, [open, lenis]);
 
-  const linkClass = (active: boolean) =>
-    `rounded-full px-4 py-2 text-[15px] text-ink transition-colors duration-200 hover:bg-cream hover:text-accent ${active ? "font-semibold" : "font-medium"}`;
-  const current = (href: string) => (pathname === href ? ("page" as const) : undefined);
+  /** Links to the page already on screen close the menu and glide to their place. */
+  function pick(href: string) {
+    const [path, hash] = href.split("#");
+    if (!open || path !== pathname) return;
+    setOpenOn(null);
+    window.setTimeout(() => lenis?.scrollTo((hash && document.getElementById(hash)) || 0, { force: true }), 60);
+  }
+
+  const whiteLogo = open || (scrolled && dark);
+  const home = pathname === "/";
 
   return (
     <>
-      <header className="pointer-events-none fixed inset-x-0 top-4 z-50 px-4 sm:px-6">
-        <div className="relative flex items-center justify-between lg:justify-center">
-          <div className="pointer-events-auto flex h-13 items-center gap-1 rounded-full border border-line bg-paper/92 pr-1.5 pl-5 shadow-[0_10px_30px_-14px_rgba(22,31,41,0.35)] backdrop-blur-md lg:gap-5 lg:pr-2.5">
-            <Link href="/" onClick={() => setMenuOpen(false)}>
-              <Logo tone="black" className="h-7 sm:h-8" />
-            </Link>
+      <motion.div
+        aria-hidden
+        style={{ scaleX: still ? scrollYProgress : smooth }}
+        className={`pointer-events-none fixed inset-x-0 top-0 z-[60] h-[2px] origin-left transition-[opacity,background-color] duration-300 ${
+          dark ? "bg-accent-soft" : "bg-accent"
+        } ${scrolled && !open ? "" : "opacity-0"}`}
+      />
 
-            <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
-              <Link href="/" aria-current={current("/")} className={linkClass(pathname === "/")}>
-                Home
-              </Link>
-              <Link href="/about" aria-current={current("/about")} className={linkClass(pathname === "/about")}>
-                About
-              </Link>
-              <div
-                className="relative"
-                onMouseEnter={() => setServicesOpen(true)}
-                onMouseLeave={() => setServicesOpen(false)}
-                onBlur={(e) => {
-                  if (!e.currentTarget.contains(e.relatedTarget)) setServicesOpen(false);
-                }}
-                onKeyDown={(e) => {
-                  if (e.key !== "Escape") return;
-                  setServicesOpen(false);
-                  servicesButton.current?.focus();
-                }}
-              >
-                <button
-                  ref={servicesButton}
-                  type="button"
-                  aria-expanded={servicesOpen}
-                  aria-controls="services-menu"
-                  onClick={() => setServicesOpen(true)}
-                  className={`flex cursor-pointer items-center gap-1 ${linkClass(pathname.startsWith("/services"))}`}
-                >
-                  Services
-                  <ChevronDown
-                    aria-hidden
-                    size={15}
-                    className={`transition-transform duration-200 ${servicesOpen ? "rotate-180" : ""}`}
-                  />
-                </button>
-                <AnimatePresence>
-                  {servicesOpen && (
-                    <motion.div
-                      id="services-menu"
-                      key="services-menu"
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: 6 }}
-                      transition={{ duration: 0.18 }}
-                      className="absolute top-full left-1/2 -ml-[140px] w-[280px] pt-3"
-                    >
-                      <ul className="rounded-[20px] border border-line bg-paper p-2 text-ink shadow-[0_16px_40px_-16px_rgba(22,31,41,0.25)]">
-                        {serviceLinks.map((l) => (
-                          <li key={l.href}>
-                            <Link
-                              href={l.href}
-                              aria-current={current(l.href)}
-                              onClick={() => setServicesOpen(false)}
-                              className="block rounded-[13px] px-3.5 py-2.5 text-[15px] font-medium transition-colors hover:bg-cream hover:text-accent aria-[current=page]:text-accent"
-                            >
-                              {l.name}
-                            </Link>
-                          </li>
-                        ))}
-                      </ul>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-              <Link href="/contact" aria-current={current("/contact")} className={linkClass(pathname === "/contact")}>
-                Contact
-              </Link>
-            </nav>
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-50 h-20 px-4 sm:px-6 lg:px-10">
+        {/* Soft shade that keeps the bare links readable on any picture. */}
+        <div
+          aria-hidden
+          className={`absolute inset-x-0 top-0 h-32 bg-linear-to-b from-navy-deep/65 to-navy-deep/0 transition-opacity duration-500 over-light:from-cream/80 over-light:to-cream/0 ${
+            corner ? "opacity-0" : ""
+          }`}
+        />
 
-            <button
-              ref={menuButton}
-              type="button"
-              aria-label={menuOpen ? "Close menu" : "Open menu"}
-              aria-expanded={menuOpen}
-              aria-controls="mobile-menu"
-              onClick={() => setMenuOpen((v) => !v)}
-              className="grid size-11 cursor-pointer place-items-center rounded-full text-ink lg:hidden"
-            >
-              {menuOpen ? <X aria-hidden size={22} /> : <Menu aria-hidden size={22} />}
-            </button>
-          </div>
-
+        <motion.div
+          initial={false}
+          animate={{ y: corner ? -4 : 0 }}
+          transition={morph}
+          className="relative flex h-full items-center justify-between"
+        >
           <Link
-            href="/contact"
-            className="group pointer-events-auto inline-flex h-13 items-center gap-2 rounded-full bg-accent px-5 text-[15px] font-medium text-cream shadow-[0_10px_30px_-14px_rgba(203,54,32,0.8)] transition-colors hover:bg-accent-hover lg:absolute lg:right-0 lg:px-6"
+            href="/"
+            onClick={() => pick("/")}
+            className="pointer-events-auto relative -ml-1 flex h-12 shrink-0 items-center px-3.5 max-[359px]:px-2.5 sm:h-13 sm:px-4 lg:-ml-4"
           >
-            Contact Us <Arrow />
+            <span
+              aria-hidden
+              className={`absolute inset-0 rounded-full border backdrop-blur-md transition-[opacity,transform] duration-500 ease-out-soft ${
+                dark ? "border-white/10 bg-[#161F29]/75" : "border-navy-deep/10 bg-[#FAF9F6]/80"
+              } ${scrolled && !open ? "" : "scale-90 opacity-0"}`}
+            />
+            <span className="relative grid">
+              <Logo
+                tone="white"
+                className={`col-start-1 row-start-1 h-6 transition-opacity duration-300 sm:h-7 ${
+                  corner ? (whiteLogo ? "" : "opacity-0") : "over-light:opacity-0"
+                }`}
+              />
+              <Logo
+                tone="black"
+                decorative
+                className={`col-start-1 row-start-1 h-6 transition-opacity duration-300 sm:h-7 ${
+                  corner ? (whiteLogo ? "opacity-0" : "") : "opacity-0 over-light:opacity-100"
+                }`}
+              />
+            </span>
           </Link>
-        </div>
+
+          <div className="pointer-events-auto relative -mr-1 flex items-center p-1.5 lg:-mr-1.5">
+            <motion.span
+              aria-hidden
+              initial={false}
+              animate={{
+                opacity: corner ? 1 : 0,
+                clipPath: corner ? "inset(0% 0% 0% 0% round 999px)" : "inset(0% 0% 0% 100% round 999px)",
+              }}
+              transition={morph}
+              className="absolute inset-0 rounded-full border border-white/10 bg-[#161F29]/92 backdrop-blur-md"
+            />
+            <div
+              className={`relative flex items-center transition-[opacity,transform,visibility] duration-500 ease-out-soft ${
+                corner ? "" : "lg:pointer-events-none lg:invisible lg:translate-x-3.5 lg:opacity-0"
+              }`}
+            >
+              <div className={corner ? "" : "max-lg:hidden"}>
+                <WhereAmI label={home ? part : pageName(pathname)} widest={home ? "Approach" : pageName(pathname)} />
+              </div>
+              <button
+                type="button"
+                aria-label={open ? "Close menu" : "Open menu"}
+                aria-expanded={open}
+                aria-controls="studio-menu"
+                onClick={() => setOpenOn(open ? null : pathname)}
+                className={`mr-1 flex h-11 cursor-pointer items-center gap-3 rounded-full px-3 text-[15px] font-medium transition-[background-color,color,scale] duration-300 active:scale-95 sm:px-4 ${
+                  corner ? "text-[#FAF9F6] hover:bg-white/10" : "text-[#FAF9F6] over-light:text-navy-deep"
+                }`}
+              >
+                <span aria-hidden className="hidden sm:grid">
+                  <span className={`col-start-1 row-start-1 transition-opacity duration-300 ${open ? "opacity-0" : ""}`}>
+                    Menu
+                  </span>
+                  <span className={`col-start-1 row-start-1 transition-opacity duration-300 ${open ? "" : "opacity-0"}`}>
+                    Close
+                  </span>
+                </span>
+                <Lines open={open} />
+              </button>
+            </div>
+            <Link
+              href="/contact"
+              onClick={() => pick("/contact")}
+              className="group relative inline-flex h-11 items-center gap-2 rounded-full bg-accent px-4 text-[14px] font-medium whitespace-nowrap text-[#FAF9F6] transition-colors duration-200 hover:bg-accent-hover sm:px-5 sm:text-[15px]"
+            >
+              Contact Us
+              <span className="max-[359px]:hidden">
+                <Arrow />
+              </span>
+            </Link>
+          </div>
+        </motion.div>
+
+        <TopNav pathname={pathname} shown={!corner} />
       </header>
 
-      <AnimatePresence>
-        {menuOpen && (
-          <motion.div
-            id="mobile-menu"
-            key="mobile-menu"
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.22 }}
-            data-lenis-prevent
-            className="fixed inset-0 z-40 overflow-y-auto bg-paper px-5 pt-24 pb-10 sm:px-8 lg:hidden"
-          >
-            <nav aria-label="Mobile" className="flex flex-col">
-              {[
-                { href: "/", name: "Home" },
-                { href: "/about", name: "About" },
-                ...serviceLinks,
-                { href: "/contact", name: "Contact" },
-              ].map((l) => {
-                const nested = l.href.startsWith("/services/");
-                return (
-                  <Link
-                    key={l.href}
-                    href={l.href}
-                    aria-current={current(l.href)}
-                    onClick={() => setMenuOpen(false)}
-                    className={`aria-[current=page]:text-accent ${
-                      nested ? "py-2.5 pl-5 text-[18px] text-muted" : "display py-3 text-[34px]"
-                    }`}
-                  >
-                    {l.name}
-                  </Link>
-                );
-              })}
-            </nav>
-            <div className="mt-8" onClick={() => setMenuOpen(false)}>
-              <ButtonLink href="/contact">Contact Us</ButtonLink>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <AnimatePresence>{open && <StudioMenu key="menu" pathname={pathname} onPick={pick} />}</AnimatePresence>
     </>
   );
 }

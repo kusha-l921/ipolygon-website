@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Services", description: servicesIntr
 export default function ServicesPage() {
   return (
     <>
-      <PageHero picture="hero" label="SERVICES" title={servicesIntro.heading} text={servicesIntro.sub} />
+      <PageHero picture="servicesHero" label="SERVICES" title={servicesIntro.heading} text={servicesIntro.sub} />
       <section className="px-5 py-20 sm:px-8 lg:py-28">
         <ul className="mx-auto max-w-[1296px]">
           {services.map((s, i) => (
@@ -36,7 +36,7 @@ export default function ServicesPage() {
                 </div>
               </div>
               <Reveal className="relative aspect-[10/9] overflow-hidden rounded-[32px] lg:aspect-[6/5]">
-                <Showcase name={s.visual} />
+                <Showcase name={s.pageVisual} />
               </Reveal>
             </li>
           ))}

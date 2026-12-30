@@ -6,10 +6,10 @@ import { ButtonLink } from "@/components/ui/Button";
 import { EditorialImage } from "@/components/ui/EditorialImage";
 
 const looks = [
-  { icon: ChartColumn, card: "panel", badge: "bg-accent text-cream", text: "text-muted" },
-  { icon: Layers, card: "bg-navy-deep text-cream", badge: "bg-accent-soft text-navy-deep", text: "text-cream/80" },
-  { icon: MessageCircle, card: "bg-moss-wash", badge: "bg-moss text-paper", text: "text-ink/80" },
-];
+  { icon: ChartColumn, picture: "numbers", badge: "bg-accent text-cream" },
+  { icon: Layers, picture: "oneRoof", badge: "border border-accent-line bg-accent-wash text-accent" },
+  { icon: MessageCircle, picture: "simple", badge: "bg-moss text-paper" },
+] as const;
 
 export function AboutSection() {
   return (
@@ -27,7 +27,7 @@ export function AboutSection() {
           <div className="relative min-h-60 flex-1 overflow-hidden rounded-[18px] sm:min-h-80">
             <EditorialImage
               name="studio"
-              alt="Sunlit studio with a long timber table and bench"
+              alt="Sunlit creative studio with a long white work table, plants and tall windows"
               sizes="(min-width: 1024px) 620px, 92vw"
               drift
             />
@@ -43,29 +43,25 @@ export function AboutSection() {
         </Reveal>
         <div className="flex flex-col gap-4 lg:col-span-5">
           {about.values.map((v, i) => {
-            const { icon: Icon, card, badge, text } = looks[i];
+            const { icon: Icon, picture, badge } = looks[i];
             return (
               <Reveal
                 key={v.title}
                 delay={i * 0.1}
-                className={`relative flex flex-1 flex-col justify-between gap-8 overflow-hidden rounded-[28px] p-7 ${card}`}
+                className="relative flex flex-1 flex-col justify-between gap-8 overflow-hidden rounded-[28px] bg-navy-deep p-7 text-cream"
               >
-                {i === 1 && (
-                  <>
-                    <EditorialImage
-                      name="clients"
-                      sizes="(min-width: 1024px) 480px, 92vw"
-                      className="object-[50%_35%]"
-                    />
-                    <div className="absolute inset-0 bg-linear-to-t from-navy-deep/95 via-navy-deep/80 to-navy-deep/20" />
-                  </>
-                )}
-                <span className={`relative grid size-11 place-items-center rounded-[14px] ${badge}`}>
+                <EditorialImage
+                  name={picture}
+                  sizes="(min-width: 1024px) 480px, 92vw"
+                  className="object-[50%_35%]"
+                />
+                <div className="absolute inset-0 bg-linear-to-t from-[#0F1722]/90 via-[#0F1722]/65 to-[#0F1722]/35" />
+                <span className={`relative grid size-11 shrink-0 place-items-center rounded-[14px] ${badge}`}>
                   <Icon aria-hidden size={21} />
                 </span>
                 <div className="relative">
                   <h3 className="font-serif text-[28px] leading-tight tracking-[-0.02em]">{v.title}</h3>
-                  <p className={`mt-2 leading-relaxed ${text}`}>{v.text}</p>
+                  <p className="mt-2 leading-relaxed text-cream/85">{v.text}</p>
                 </div>
               </Reveal>
             );

@@ -35,7 +35,7 @@ export function PageHero({
       className="px-5 pt-36 pb-16 text-center sm:px-8 lg:pt-48 lg:pb-28"
     >
       <div className="mx-auto max-w-[1296px]">
-        <p className={`label rise ${light ? "text-accent" : "text-accent-soft"}`}>{label}</p>
+        <p className={`label rise ${light ? "text-accent" : "text-accent-wash"}`}>{label}</p>
         <MaskedHeading
           as="h1"
           text={title}

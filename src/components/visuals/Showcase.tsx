@@ -2,7 +2,8 @@
 
 import type { ReactNode } from "react";
 import Image from "next/image";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { usePrefersStill } from "@/hooks/usePrefersStill";
 import { ArrowUp, Check, Heart, LoaderCircle, MessageCircle, Search } from "lucide-react";
 import type { VisualName } from "@/data/siteContent";
 import { useTicker } from "@/hooks/useTicker";
@@ -51,7 +52,7 @@ function Flow({
   bright?: boolean;
   travel?: boolean;
 }) {
-  const reduced = useReducedMotion();
+  const reduced = usePrefersStill();
   return (
     <>
       <motion.path
@@ -79,23 +80,6 @@ function Lines({ children }: { children: ReactNode }) {
   return (
     <svg viewBox="0 0 300 250" aria-hidden className="absolute inset-0 size-full overflow-visible">
       {children}
-    </svg>
-  );
-}
-
-/** Small picture made of curved paper sheets, used inside the example posts. */
-function SheetArt({ tone }: { tone: "dusk" | "clay" | "mist" }) {
-  const [back, one, two, three] = {
-    dusk: ["#161f29", "#233140", "#485e75", "#cb3620"],
-    clay: ["#cb3620", "#b42e1a", "#ddd2bf", "#f7f2e9"],
-    mist: ["#a9bacb", "#485e75", "#ddd2bf", "#f7f2e9"],
-  }[tone];
-  return (
-    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden className="absolute inset-0 size-full">
-      <rect width="100" height="100" fill={back} />
-      <path d="M0 46C24 30 50 58 100 24V100H0Z" fill={one} />
-      <path d="M0 74C34 52 62 84 100 50V100H0Z" fill={two} />
-      <path d="M0 96C30 80 70 102 100 78V100H0Z" fill={three} />
     </svg>
   );
 }
@@ -176,7 +160,7 @@ function Said({ mine = false, show, children }: { mine?: boolean; show: boolean;
 }
 
 /** One card: a finished post on the left, and the conversation it starts on the right. */
-function PostToTalk() {
+function PostToTalk({ photo }: { photo: PictureName }) {
   const [ref, tick] = useTicker(8, 1300);
   return (
     <div
@@ -185,7 +169,8 @@ function PostToTalk() {
     >
       <div className="flex w-[10.4em] shrink-0 flex-col">
         <div className="relative flex-1 overflow-hidden rounded-[1em] text-cream">
-          <SheetArt tone="dusk" />
+          <EditorialImage name={photo} sizes="320px" />
+          <div className="absolute inset-0 bg-linear-to-b from-[#0F1722]/90 via-[#0F1722]/55 via-40% to-[#0F1722]/0 to-75%" />
           <p className="absolute top-[0.7em] left-[0.7em] font-serif text-[1.4em] leading-[1.12]">
             Good work <br /> deserves to <br /> be seen.
           </p>
@@ -282,15 +267,15 @@ const tests = (
 );
 
 const week = [
-  ["Mon", "A helpful tip", 12.6],
-  ["Wed", "Your latest work", 15.4],
-  ["Fri", "A question, answered", 9.8],
+  ["Mon", "A helpful tip", 12.6, "planTip"],
+  ["Wed", "Your latest work", 15.4, "planWork"],
+  ["Fri", "A question, answered", 9.8, "planQuestion"],
 ] as const;
 const plan = (
   <div className="absolute inset-0 text-cream">
     <p className="absolute top-[1.4em] left-[1.6em] font-serif text-[1.6em]">Your week, planned</p>
     <ol className="absolute inset-x-[1.4em] bottom-[1.4em] flex items-end gap-[0.9em]">
-      {week.map(([day, what, height], i) => (
+      {week.map(([day, what, height, photo], i) => (
         <li key={day} className="flex-1">
           <motion.div
             initial={{ y: 26 }}
@@ -301,7 +286,7 @@ const plan = (
             className={`relative overflow-hidden rounded-[1em] ${i === 1 ? paper : glass}`}
           >
             <div className="absolute inset-x-0 top-0 h-[46%] overflow-hidden">
-              <SheetArt tone={(["mist", "clay", "dusk"] as const)[i]} />
+              <EditorialImage name={photo} sizes="260px" />
             </div>
             <p className="absolute inset-x-[0.8em] bottom-[0.8em] font-serif text-[1.18em] leading-[1.15]">{what}</p>
           </motion.div>
@@ -329,9 +314,9 @@ const chat = (
 );
 
 const postSet = [
-  { text: "Look great.", tone: "mist", ink: "text-navy-deep", turn: -5, x: 0.1, y: 6 },
-  { text: "Keep growing.", tone: "clay", ink: "text-paper", turn: 5, x: 19.5, y: 6 },
-  { text: "Get found.", tone: "dusk", ink: "text-cream", turn: 0, x: 9.8, y: 4 },
+  { text: "Look great.", photo: "postLookGreat", turn: -5, x: 0.1, y: 6 },
+  { text: "Keep growing.", photo: "postKeepGrowing", turn: 5, x: 19.5, y: 6 },
+  { text: "Get found.", photo: "postGetFound", turn: 0, x: 9.8, y: 4 },
 ] as const;
 const posts = (
   <div className="absolute inset-0">
@@ -345,8 +330,9 @@ const posts = (
         style={{ left: `${p.x}em`, top: `${p.y}em` }}
         className="absolute h-[16em] w-[10.4em] overflow-hidden rounded-[0.8em] shadow-[0_1.6em_2.6em_-1em_rgb(10_15_20/0.8)]"
       >
-        <SheetArt tone={p.tone} />
-        <p className={`absolute top-[0.7em] left-[0.7em] font-serif text-[1.7em] leading-[1.05] ${p.ink}`}>{p.text}</p>
+        <EditorialImage name={p.photo} sizes="320px" />
+        <div className="absolute inset-0 bg-linear-to-b from-[#0F1722]/80 via-[#0F1722]/35 via-35% to-[#0F1722]/0 to-65%" />
+        <p className="absolute top-[0.7em] left-[0.7em] font-serif text-[1.7em] leading-[1.05] text-cream">{p.text}</p>
       </motion.div>
     ))}
   </div>
@@ -366,16 +352,25 @@ type Scene = {
 
 const scenes: Record<VisualName, Scene> = {
   workflow: { film: "marketing", art: <BuyerFlow /> },
-  social: { film: "social", art: <PostToTalk /> },
+  social: { film: "social", art: <PostToTalk photo="post" /> },
   brand: { film: "design", light: true, art: brandPieces },
   identity: { picture: "trust", chip: "Clear at first sight" },
   journey: { picture: "buyers", crop: "object-[88%_50%]", chip: "Real buyers, not empty likes" },
   review: { picture: "improve", chip: "A little better every month" },
-  found: { picture: "marketingBanner", art: found },
-  tests: { picture: "growth", art: tests },
-  plan: { picture: "reach", art: plan },
-  chat: { picture: "clients", art: chat },
-  kit: { picture: "team", light: true, art: posts },
+  found: { picture: "found", art: found },
+  tests: { picture: "tests", art: tests },
+  plan: { picture: "plan", art: plan },
+  chat: { picture: "chat", art: chat },
+  kit: { picture: "posts", art: posts },
+  // The same scenes on the service pages, each in front of its own photo or film.
+  customers: { picture: "customers", chip: "Real buyers, not empty likes" },
+  report: { picture: "report", chip: "A little better every month" },
+  logo: { picture: "logo", chip: "Clear at first sight" },
+  servicesMarketing: { film: "servicesMarketing", art: <BuyerFlow /> },
+  servicesSocial: { film: "servicesSocial", art: <PostToTalk photo="postServices" /> },
+  servicesBrand: { film: "servicesDesign", light: true, art: brandPieces },
+  storySocial: { film: "storySocial", art: <PostToTalk photo="postStory" /> },
+  storyBrand: { film: "storyBrand", light: true, art: brandPieces },
 };
 
 export const isLight = (name: VisualName) => scenes[name].light === true;

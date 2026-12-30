@@ -53,7 +53,7 @@ export function ReachSection() {
             />
           ))}
           {landRings.map((d, i) => (
-            <motion.path key={i} d={d} stroke="var(--color-accent-soft)" variants={flash(i + 1)} />
+            <motion.path key={i} d={d} stroke="var(--color-accent)" variants={flash(i + 1)} />
           ))}
           <motion.path
             data-reveal

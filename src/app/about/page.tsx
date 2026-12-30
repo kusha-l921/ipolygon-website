@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <>
-      <PageHero picture="columns" label={about.eyebrow} title={about.heading} />
+      <PageHero picture="aboutHero" label={about.eyebrow} title={about.heading} />
 
       <section className="px-5 py-24 sm:px-8 lg:py-32">
         <div className="mx-auto max-w-[1296px]">
@@ -25,8 +25,8 @@ export default function AboutPage() {
           </p>
           <Reveal className="relative mt-16 aspect-[4/3] overflow-hidden rounded-[32px] sm:aspect-[2/1] lg:mt-24">
             <EditorialImage
-              name="studio"
-              alt="Sunlit studio with a long timber table and bench"
+              name="loft"
+              alt="People talking at tables in a bright loft studio with tall windows"
               sizes="(min-width: 1296px) 1296px, 92vw"
               drift
             />
@@ -43,7 +43,7 @@ export default function AboutPage() {
               >
                 {b.lit && (
                   <>
-                    <EditorialImage name="improve" sizes="(min-width: 1024px) 640px, 92vw" />
+                    <EditorialImage name="vision" sizes="(min-width: 1024px) 640px, 92vw" />
                     <div className="absolute inset-0 bg-navy-deep/70" />
                   </>
                 )}

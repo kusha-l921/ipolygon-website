@@ -2,7 +2,25 @@
 
 /** Scenes in components/visuals/Showcase.tsx. */
 export type VisualName =
-  "workflow" | "journey" | "found" | "tests" | "review" | "social" | "plan" | "chat" | "brand" | "identity" | "kit";
+  | "workflow"
+  | "journey"
+  | "found"
+  | "tests"
+  | "review"
+  | "social"
+  | "plan"
+  | "chat"
+  | "brand"
+  | "identity"
+  | "kit"
+  | "customers"
+  | "report"
+  | "logo"
+  | "servicesMarketing"
+  | "servicesSocial"
+  | "servicesBrand"
+  | "storySocial"
+  | "storyBrand";
 
 export const company = {
   brand: "iPolygon",
@@ -102,7 +120,10 @@ export type Service = {
   /** Two short lines beside the card on the homepage. */
   short: string;
   copy: string;
+  /** Scene on the homepage card. */
   visual: VisualName;
+  /** The same scene on the services page, with its own film. */
+  pageVisual: VisualName;
   itemsHeading: string;
   items: StoryItem[];
 };
@@ -121,12 +142,13 @@ export const services: Service[] = [
     short: "We help people find you on Google and give them a good reason to get in touch.",
     copy: "We help people find you when they search on Google, and we reach the exact people who need what you sell. We follow real numbers, not guesswork.",
     visual: "workflow",
+    pageVisual: "servicesMarketing",
     itemsHeading: "What we do to bring you customers.",
     items: [
       {
         title: "Finding new customers",
         text: "We look for people who could really buy from you, and give them a good reason to call or write to you.",
-        visual: "journey",
+        visual: "customers",
       },
       {
         title: "Showing up on Google",
@@ -141,7 +163,7 @@ export const services: Service[] = [
       {
         title: "Simple reports",
         text: "We turn your numbers into easy charts, so you can see what is going well and decide what to do next.",
-        visual: "review",
+        visual: "report",
       },
     ],
   },
@@ -153,6 +175,7 @@ export const services: Service[] = [
     short: "We plan, design and post for you, so your page stays active and people get in touch.",
     copy: "We look after your social media from start to finish. You get a page that stays active, looks good and brings in real enquiries.",
     visual: "social",
+    pageVisual: "servicesSocial",
     itemsHeading: "How we look after your social media.",
     items: [
       {
@@ -163,7 +186,7 @@ export const services: Service[] = [
       {
         title: "Making and sharing posts",
         text: "We write and design each post, then share it for you. You can get on with running your business.",
-        visual: "social",
+        visual: "storySocial",
       },
       {
         title: "Staying close to your customers",
@@ -180,17 +203,18 @@ export const services: Service[] = [
     short: "We design the logo, colours and pictures that help people remember and trust you.",
     copy: "People decide whether they trust a business in seconds. We design logos, colours and pictures that make them want to choose yours.",
     visual: "brand",
+    pageVisual: "servicesBrand",
     itemsHeading: "What we design for you.",
     items: [
       {
         title: "Your logo",
         text: "We design a logo that is simple, looks right for your business and is easy to remember.",
-        visual: "identity",
+        visual: "logo",
       },
       {
         title: "Your colours and style",
         text: "We choose the colours, letters and style that go with it, so people know it is you wherever they see you.",
-        visual: "brand",
+        visual: "storyBrand",
       },
       {
         title: "Pictures and posts",

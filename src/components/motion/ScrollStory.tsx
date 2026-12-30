@@ -33,7 +33,11 @@ export function ScrollStory({ items }: { items: StoryItem[] }) {
           <div
             className={`absolute inset-x-0 top-0 flex items-center justify-between p-7 text-[15px] font-medium transition-colors duration-500 ${isLight(current.visual) ? "text-ink" : ""}`}
           >
-            <span>{number(active)}</span>
+            <span
+              className={`-mx-3 -my-1 rounded-full px-3 py-1 transition-colors duration-500 ${isLight(current.visual) ? "bg-cream" : ""}`}
+            >
+              {number(active)}
+            </span>
             <span aria-hidden className="flex gap-1.5">
               {items.map((item, i) => (
                 <span

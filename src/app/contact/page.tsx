@@ -10,7 +10,7 @@ export default function ContactPage() {
     "font-serif text-[25px] leading-snug tracking-[-0.02em] [overflow-wrap:anywhere] sm:text-[30px] transition-colors";
   return (
     <>
-      <PageHero picture="ripples" label="CONTACT US" title="We would love to hear from you." text={closing.sub} />
+      <PageHero picture="contactHero" label="CONTACT US" title="We would love to hear from you." text={closing.sub} />
       <section className="px-5 py-24 sm:px-8 lg:py-32">
         <div className="mx-auto grid max-w-[1296px] gap-14 lg:grid-cols-12">
           <address className="not-italic lg:col-span-5">

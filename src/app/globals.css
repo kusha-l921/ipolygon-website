@@ -11,18 +11,25 @@
   }
 }
 
+/* The page on screen opens on a bright picture, so the header above it turns dark.
+   Visited pages stay in the document with display: none, and must not count. */
+@custom-variant over-light (body:has([data-page-top="light"]:not([style*="display: none"])) &);
+
 @theme {
-  /* iPolygon palette. scripts/media/scenes.h holds the same colours for the pictures and films. */
+  /* iPolygon palette. */
   --color-paper: #fffdf9;
   --color-cream: #f7f2e9;
   --color-sand: #ddd2bf;
   --color-navy: #233140;
   --color-navy-deep: #161f29;
-  --color-accent: #cb3620;
-  --color-accent-hover: #b42e1a;
-  --color-accent-bright: #e04028;
-  --color-accent-soft: #ff846d;
-  --color-accent-wash: #fbe4dd;
+  /* Cobalt. The first three are for solid shapes, and for text on light surfaces.
+     On navy, text, icons and thin lines use accent-soft, because the others are too dark there. */
+  --color-accent: #0038e8;
+  --color-accent-hover: #0029b3;
+  --color-accent-bright: #0044ff;
+  --color-accent-soft: #4c82ff;
+  --color-accent-wash: #ebf1ff;
+  --color-accent-line: rgb(0 56 232 / 0.22);
   --color-slate: #485e75;
   --color-slate-light: #a9bacb;
   --color-moss: #3f6b55;
@@ -62,10 +69,23 @@
     outline-offset: 3px;
   }
 
+  header :focus-visible,
+  .on-dark :focus-visible {
+    outline-color: var(--color-accent-soft);
+  }
+
   ::selection {
     background: var(--color-accent);
     color: var(--color-paper);
   }
+}
+
+/* While the menu is open, the space of the scrollbar stays reserved, so nothing jumps sideways.
+   Outside the layers, because it has to win over the Lenis styles. */
+html.lenis.lenis-stopped:not(.lenis-autoToggle) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+  background: var(--color-navy-deep);
 }
 
 @utility display {

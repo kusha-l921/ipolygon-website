@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Page not found" };
 export default function NotFound() {
   return (
     <PageHero
-      picture="hero"
+      picture="lostHero"
       label="PAGE NOT FOUND"
       title="We can't find that page."
       text="It may have moved, or the address may be wrong."

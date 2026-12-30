@@ -32,7 +32,7 @@ export function HeroShell({
   const textOpacity = useScrub(scrollYProgress, [0.1, 0.72], [1, 0], 1);
 
   return (
-    <section ref={ref} className={under}>
+    <section ref={ref} data-page-top={light ? "light" : "dark"} className={under}>
       <motion.div
         style={{ clipPath, scale }}
         className={`relative origin-bottom overflow-hidden ${light ? "bg-cream text-ink" : "on-dark bg-navy-deep text-cream"} ${className}`}

@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { company, services } from "@/data/siteContent";
-import { FooterWordmark } from "@/components/layout/FooterWordmark";
 import { Logo } from "@/components/ui/Logo";
 
 const columns = [
@@ -65,10 +64,9 @@ export function Footer() {
           </address>
         </div>
       </div>
-      <p className="mx-auto mt-16 max-w-[1360px] px-5 text-sm text-muted sm:px-8">
+      <p className="mx-auto mt-16 max-w-[1360px] px-5 pb-10 text-sm text-muted sm:px-8">
         © 2026 {company.legal} ({company.brand}). All rights reserved.
       </p>
-      <FooterWordmark />
     </footer>
   );
 }

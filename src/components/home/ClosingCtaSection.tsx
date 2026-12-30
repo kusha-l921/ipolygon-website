@@ -1,4 +1,4 @@
-import { closing, company } from "@/data/siteContent";
+import { closing } from "@/data/siteContent";
 import { MaskedHeading } from "@/components/motion/MaskedHeading";
 import { ScaleIn } from "@/components/motion/ScaleIn";
 import { ButtonLink } from "@/components/ui/Button";
@@ -18,17 +18,6 @@ export function ClosingCtaSection() {
           <div className="mt-9">
             <ButtonLink href="/contact">Contact Us</ButtonLink>
           </div>
-          <p className="mt-8 flex flex-col items-center justify-center gap-x-4 gap-y-2 text-cream/80 sm:flex-row">
-            <a href={`mailto:${company.email}`} className="transition-colors hover:text-cream">
-              {company.email}
-            </a>
-            <span aria-hidden className="hidden sm:inline">
-              •
-            </span>
-            <a href={company.phoneHref} className="transition-colors hover:text-cream">
-              {company.phone}
-            </a>
-          </p>
         </div>
       </ScaleIn>
     </section>

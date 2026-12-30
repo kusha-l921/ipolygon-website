@@ -3,7 +3,8 @@
 import "lenis/dist/lenis.css";
 import { useEffect, useRef, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { MotionConfig, useReducedMotion } from "framer-motion";
+import { MotionConfig } from "framer-motion";
+import { usePrefersStill } from "@/hooks/usePrefersStill";
 import { ReactLenis, useLenis } from "lenis/react";
 
 function ScrollReset() {
@@ -35,7 +36,7 @@ function ScrollReset() {
 }
 
 export function LenisProvider({ children }: { children: ReactNode }) {
-  const reduced = useReducedMotion();
+  const reduced = usePrefersStill();
 
   return (
     <ReactLenis root options={{ lerp: 0.085, smoothWheel: !reduced, anchors: true }}>

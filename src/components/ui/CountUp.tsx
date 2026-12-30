@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { animate, useInView, useReducedMotion } from "framer-motion";
+import { animate, useInView } from "framer-motion";
+import { usePrefersStill } from "@/hooks/usePrefersStill";
 
 const format = (n: number) => Math.round(n).toLocaleString("en-US");
 
@@ -9,7 +10,7 @@ const format = (n: number) => Math.round(n).toLocaleString("en-US");
 export function CountUp({ value, suffix }: { value: number; suffix: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true });
-  const reduced = useReducedMotion();
+  const reduced = usePrefersStill();
 
   useEffect(() => {
     const el = ref.current;

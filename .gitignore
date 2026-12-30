@@ -1,8 +1,6 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
-# dependencies
-/node_modules
-/.pnp
+# Dependencies
+node_modules/
+.pnp
 .pnp.*
 .yarn/*
 !.yarn/patches
@@ -10,32 +8,70 @@
 !.yarn/releases
 !.yarn/versions
 
-# testing
-/coverage
-
-# next.js
+# Next.js and build output
 /.next/
 /out/
-
-# production
-/build
-
-# misc
-.DS_Store
-*.pem
-
-# debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
-
-# env files (can opt-in for committing if needed)
-.env*
-
-# vercel
-.vercel
-
-# typescript
-*.tsbuildinfo
+/build/
+/dist/
 next-env.d.ts
+*.tsbuildinfo
+
+# Secrets. Only the empty example file may be committed.
+.env*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Hosting
+.vercel
+.netlify
+
+# Tests
+/coverage/
+/playwright-report/
+/test-results/
+
+# Logs and caches
+*.log
+.eslintcache
+.cache/
+.turbo/
+
+# Python and compiled files made by scripts/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.exe
+*.obj
+*.o
+
+# Temporary and backup files
+/tmp/
+/temp/
+*.tmp
+*.bak
+*.swp
+*~
+
+# Windows, macOS and Linux
+Thumbs.db
+ehthumbs.db
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.lnk
+.DS_Store
+.directory
+
+# Editors
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# Claude Code: personal settings only. launch.json is shared.
+.claude/settings.local.json
+.claude/worktrees/
+CLAUDE.local.md

@@ -7,11 +7,11 @@ import {
   AnimatePresence,
   motion,
   useMotionValueEvent,
-  useReducedMotion,
   useScroll,
   useTransform,
   type MotionValue,
 } from "framer-motion";
+import { usePrefersStill } from "@/hooks/usePrefersStill";
 import { useLenis } from "lenis/react";
 import { services, servicesIntro, type Service } from "@/data/siteContent";
 import { MaskedHeading } from "@/components/motion/MaskedHeading";
@@ -37,7 +37,7 @@ function swiped(progress: number, i: number) {
 }
 
 function DeckCard({ service, index, progress }: { service: Service; index: number; progress: MotionValue<number> }) {
-  const reduced = useReducedMotion();
+  const reduced = usePrefersStill();
 
   const transform = useTransform(progress, (p) => {
     const out = reduced ? 0 : swiped(p, index);
