@@ -1,43 +1,46 @@
-import { preload } from "react-dom";
-import { films } from "@/lib/media";
-import type { BlockProps } from "@/lib/studio/blocks";
-import { AmbientVideo } from "@/components/ui/AmbientVideo";
 import { HeroShell } from "@/components/motion/HeroShell";
 import { ButtonLink } from "@/components/ui/Button";
+import { gtmGroups } from "@/lib/gtm-services";
+import type { BlockProps } from "@/lib/studio/blocks";
+import { GtmEngine } from "./GtmEngine";
 
 export function HeroSection(p: BlockProps<"HeroSection">) {
-  preload(films[p.film].poster, { as: "image", fetchPriority: "high" });
+  const pillars = gtmGroups.map(({ key, short, services }) => ({
+    key,
+    short,
+    services: services.map((s) => ({ name: s.name, slug: s.slug })),
+  }));
   return (
     <HeroShell
-      backdrop={
-        <>
-          <AmbientVideo name={p.film} className="max-md:object-[27%_50%]" />
-          <div className="absolute inset-0 bg-navy-deep/30 md:hidden" />
-          <div className="absolute inset-0 bg-radial from-navy-deep/70 to-navy-deep/0 to-75%" />
-        </>
-      }
-      className="flex h-screen min-h-[100dvh] editing:h-[720px] editing:min-h-0 w-full flex-col items-center justify-center px-6 text-center"
-      under="bg-cream"
+      className="flex min-h-[100dvh] w-full items-center px-5 pt-28 pb-14 sm:px-8 lg:px-10 lg:pt-24 lg:pb-10 editing:min-h-[720px]"
       part="Intro"
+      light
+      tall
     >
-      <h1 className="display text-[min(7.9vw,3rem)] leading-[1.03] whitespace-nowrap sm:text-6xl lg:text-[76px]">
-        <span className="line-mask">
-          <span className="line-rise">{p.titleTop}</span>
-        </span>{" "}
-        <span className="line-mask">
-          <span className="line-rise [animation-delay:100ms]">
-            {p.titleBottom} <em className="text-accent-soft">{p.titleAccent}</em>
-          </span>
-        </span>
-      </h1>
-      <p className="rise mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-pretty text-cream/80 [animation-delay:220ms] sm:text-xl">
-        {p.sub}
-      </p>
-      <div className="rise mt-10 flex flex-wrap justify-center gap-3 [animation-delay:320ms]">
-        <ButtonLink href={p.link}>{p.button}</ButtonLink>
-        <ButtonLink href={p.secondLink} variant="outline" arrow={false}>
-          {p.secondButton}
-        </ButtonLink>
+      <div className="mx-auto grid max-w-[1320px] items-center gap-12 lg:grid-cols-12 lg:gap-10 xl:gap-14">
+        <div className="lg:col-span-6">
+          <h1 className="display text-[min(11.4vw,3.5rem)] leading-[1.02] sm:text-[64px] lg:text-[clamp(50px,5.1vw,76px)]">
+            {[p.lineOne, p.accent, p.lineThree].map((line, i) => (
+              <span key={i} className="line-mask">
+                <span className="line-rise" style={{ animationDelay: `${i * 90}ms` }}>
+                  {i === 1 ? <em className="text-accent">{line}</em> : line}{" "}
+                </span>
+              </span>
+            ))}
+          </h1>
+          <p className="rise mt-6 max-w-[34rem] text-[17px] leading-relaxed text-pretty text-muted [animation-delay:220ms] sm:text-[19px]">
+            {p.tagline}
+          </p>
+          <div className="rise mt-8 flex flex-wrap gap-3 [animation-delay:300ms]">
+            <ButtonLink href={p.mainLink}>{p.mainButton}</ButtonLink>
+            <ButtonLink href={p.secondLink} variant="light" arrow={false}>
+              {p.secondButton}
+            </ButtonLink>
+          </div>
+        </div>
+        <div className="rise min-w-0 [animation-delay:260ms] lg:col-span-6">
+          <GtmEngine pillars={pillars} />
+        </div>
       </div>
     </HeroShell>
   );

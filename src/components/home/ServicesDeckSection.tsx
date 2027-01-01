@@ -1,41 +1,33 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState } from "react";
-import {
-  AnimatePresence,
-  motion,
-  useMotionValueEvent,
-  useScroll,
-  useTransform,
-  type MotionValue,
-} from "framer-motion";
-import { usePrefersStill } from "@/hooks/usePrefersStill";
+import { motion, useMotionValueEvent, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { useLenis } from "lenis/react";
+import { ArrowUpRight } from "lucide-react";
 import { MaskedHeading } from "@/components/motion/MaskedHeading";
-import { Arrow } from "@/components/ui/Button";
-import { scenes } from "@/components/visuals/scenes";
-import { Showcase, type Scene } from "@/components/visuals/Showcase";
 import { useEditMode } from "@/components/studio/EditMode";
+import { Arrow } from "@/components/ui/Button";
+import { usePrefersStill } from "@/hooks/usePrefersStill";
+import { gtmGroups, serviceHref, type GtmGroup } from "@/lib/gtm-services";
 import type { BlockProps } from "@/lib/studio/blocks";
+import { PillarVisual } from "./PillarVisual";
 
 type Props = BlockProps<"CardSwipeServicesSection">;
-type Card = Pick<Props["first"], "name" | "headline" | "text" | "button" | "link"> & { scene: Scene };
+type Pillar = Props["visibility"] & { group: GtmGroup };
 
-const cardsOf = ({ first, second, third }: Props): Card[] => [
-  { ...first, scene: scenes.flow(first) },
-  { ...second, scene: scenes.post(second) },
-  { ...third, scene: scenes.brand(third) },
-];
+const pillarsOf = (p: Props): Pillar[] => gtmGroups.map((group) => ({ ...p[group.key], group }));
 
-/** Scroll ranges in which card 1, then card 2, is swiped away. Between them, a card rests. */
+const frame = "mx-auto w-full max-w-6xl px-6 lg:px-10";
+
+/** Scroll ranges in which cards 1, 2 and 3 are swiped away. Between them, a card rests. */
 const swipes = [
-  [0.14, 0.44],
-  [0.56, 0.86],
+  [0.08, 0.3],
+  [0.39, 0.61],
+  [0.7, 0.92],
 ];
-/** Where each card is at rest. The step buttons scroll here. */
-const rests = [0, 0.5, 0.95];
+/** Where each card is at rest. The tabs scroll here. */
+const rests = [0.02, 0.345, 0.655, 0.97];
 
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
 const ease = (t: number) => t * t * (3 - 2 * t);
@@ -47,111 +39,129 @@ function swiped(progress: number, i: number) {
   return range ? ease(clamp((progress - range[0]) / (range[1] - range[0]))) : 0;
 }
 
-function DeckCard({ card, index, progress }: { card: Card; index: number; progress: MotionValue<number> }) {
-  const reduced = usePrefersStill();
+type Moving = { pillar: Pillar; index: number; progress: MotionValue<number> };
 
+/** Glides up and under the heading as its turn ends, while the next card rises to take its place. */
+function DeckCard({ pillar, index, progress }: Moving) {
+  const still = usePrefersStill();
   const transform = useTransform(progress, (p) => {
-    const out = reduced ? 0 : swiped(p, index);
-    // Far enough to clear the top of any screen, so no strip of the old card is left behind.
-    if (out > 0) return `translateY(calc((-50% - 50vh - 40px) * ${out}))`;
-    const arrived = swiped(p, index - 1);
-    const next = swiped(p, index - 2);
-    return `translateY(${18 * (1 - arrived) + 14 * (1 - next)}px) scale(${0.94 + 0.06 * arrived - 0.04 * (1 - next)})`;
+    const out = still ? 0 : swiped(p, index);
+    if (out > 0) return `translateY(calc((-100% - 90px) * ${out})) scale(${1 - 0.04 * out})`;
+    const arrived = still ? 1 : swiped(p, index - 1);
+    const next = still ? 1 : swiped(p, index - 2);
+    return `translateY(${26 * (1 - arrived) + 18 * (1 - next)}px) scale(${0.93 + 0.07 * arrived - 0.05 * (1 - next)})`;
   });
   const opacity = useTransform(progress, (p) => {
-    if (reduced && swiped(p, index) > 0) return 1 - swiped(p, index);
-    // The incoming card is solid before the one below it appears, so nothing shows through.
-    const incoming = 0.9 + 0.1 * clamp(swiped(p, index - 1) / 0.5);
-    return incoming * clamp((swiped(p, index - 2) - 0.6) / 0.4);
+    if (still) return swiped(p, index - 1) * (1 - swiped(p, index));
+    return clamp((swiped(p, index - 2) - 0.6) / 0.4);
   });
-
   return (
-    <motion.div
-      data-deck-card
-      style={{ transform, opacity, zIndex: 30 - index * 10 }}
-      className="absolute inset-0 origin-bottom overflow-hidden round-32"
-    >
-      <Showcase scene={card.scene} />
+    <motion.div style={{ transform, opacity, zIndex: 30 - index * 10 }} className="absolute inset-0 origin-bottom will-change-transform">
+      <PillarVisual pillar={pillar.group.key} cutout={pillar.cutoutImage} />
     </motion.div>
   );
 }
 
-function Words({ card }: { card: Card }) {
+/** The old words fade up and away as the new ones come in, both tied to the scroll. */
+function DeckCopy({ pillar, index, progress, on }: Moving & { on: boolean }) {
+  const still = usePrefersStill();
+  const opacity = useTransform(progress, (p) => clamp((swiped(p, index - 1) - 0.42) / 0.4) * (1 - clamp(swiped(p, index) / 0.58)));
+  const y = useTransform(progress, (p) => (still ? 0 : 36 * (1 - swiped(p, index - 1)) - 48 * swiped(p, index)));
+  return (
+    <motion.div style={{ opacity, y }} inert={!on} className="col-start-1 row-start-1 self-center will-change-transform">
+      <Words pillar={pillar} index={index} />
+    </motion.div>
+  );
+}
+
+function Tab({ index, name, on, progress, onClick }: { index: number; name: string; on: boolean; progress: MotionValue<number>; onClick: () => void }) {
+  const scaleX = useTransform(progress, (p) => swiped(p, index - 1));
+  return (
+    <button
+      type="button"
+      aria-current={on ? "step" : undefined}
+      onClick={onClick}
+      className={`cursor-pointer text-left text-[13px] font-semibold whitespace-nowrap transition-colors duration-200 ${on ? "text-ink" : "text-muted hover:text-ink"}`}
+    >
+      <span className="block pb-2">
+        <span className={`mr-1.5 font-mono font-normal ${on ? "text-accent" : ""}`}>0{index + 1}</span>
+        {name}
+      </span>
+      <span aria-hidden className="block h-0.5 overflow-hidden rounded-full bg-navy/12">
+        <motion.span style={{ scaleX }} className="block h-full origin-left bg-accent" />
+      </span>
+    </button>
+  );
+}
+
+function Words({ pillar, index }: { pillar: Pillar; index: number }) {
   return (
     <>
-      <p className="font-semibold text-accent">{card.name}</p>
-      <h3 className="display mt-3 text-[30px] sm:text-[34px] lg:text-[32px] xl:text-[36px]">{card.headline}</h3>
-      <p className="mt-4 max-w-[40ch] text-[17px] leading-relaxed text-muted">{card.text}</p>
+      <p className="text-[15px] font-semibold text-accent">
+        0{index + 1} · {pillar.name}
+      </p>
+      <h3 className="display mt-4 text-4xl leading-[1.08] tracking-tight text-balance sm:text-5xl lg:text-[min(3.35rem,4.7vw,7.2vh)] lg:leading-[1.08]">
+        {pillar.headline}
+      </h3>
+      <p className="mt-4 max-w-[30rem] text-lg leading-relaxed text-pretty text-muted">{pillar.text}</p>
+      <ul aria-label={`Services in ${pillar.name}`} className="mt-6 flex flex-wrap gap-2">
+        {pillar.group.services.map((s) => (
+          <li key={s.slug}>
+            <Link
+              href={serviceHref(s)}
+              className="inline-flex h-9 items-center gap-1 rounded-full border border-[#dce1ec] bg-card pr-2.5 pl-3.5 text-[13.5px] font-medium transition-colors duration-150 hover:border-accent hover:text-accent"
+            >
+              {s.name}
+              <ArrowUpRight aria-hidden size={14} className="text-accent" />
+            </Link>
+          </li>
+        ))}
+      </ul>
       <Link
-        href={card.link}
-        className="group mt-5 inline-flex items-center gap-2 font-semibold text-accent hover:text-accent-hover"
+        href={pillar.link}
+        aria-label={`${pillar.button} ${pillar.name}`}
+        className="group mt-6 inline-flex items-center gap-2 font-semibold text-accent hover:text-accent-hover"
       >
-        {card.button}
-        <span className="sr-only"> about {card.name}</span> <Arrow />
+        {pillar.button} <Arrow />
       </Link>
     </>
   );
 }
 
-function Copy({ card }: { card: Card }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 24 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -18 }}
-      transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-    >
-      <Words card={card} />
-    </motion.div>
-  );
-}
+const Title = ({ p }: { p: Props }) => (
+  <MaskedHeading text={p.title} tint={p.titleEnd} className="text-[26px] leading-tight sm:text-[30px] lg:text-[clamp(21px,2.15vw,28px)]" />
+);
 
-function Intro(p: Props) {
+/** The pillars one under the other: on phones, in low windows and in the studio. */
+function Stack({ p, pillars }: { p: Props; pillars: Pillar[] }) {
   return (
-    <div className="px-5 pt-20 text-center lg:pt-28">
-      <Image src="/images/ipolygon-mark.webp" alt="" width={34} height={47} className="mx-auto h-11 w-auto" />
-      <MaskedHeading
-        text={p.heading}
-        tint={p.ending}
-        className="mx-auto mt-6 max-w-[17ch] text-[40px] sm:text-[60px]"
-      />
-      <p className="mx-auto mt-5 max-w-[44ch] text-lg leading-relaxed text-muted">{p.sub}</p>
+    <div className={`${frame} py-16 lg:py-20`}>
+      <Title p={p} />
+      <ul className="mt-10 space-y-16 border-t border-navy/12 pt-10">
+        {pillars.map((pillar, i) => (
+          <li key={pillar.group.key} className="grid gap-9 lg:grid-cols-12 lg:items-center lg:gap-14">
+            <div className="lg:col-span-7">
+              <Words pillar={pillar} index={i} />
+            </div>
+            <div className="mx-auto w-full max-w-[380px] px-2 lg:col-span-5">
+              <PillarVisual pillar={pillar.group.key} cutout={pillar.cutoutImage} />
+            </div>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
 
-export function ServicesDeckSection(p: Props) {
-  return useEditMode() ? <StillDeck {...p} /> : <Deck {...p} />;
-}
-
-/** In the studio: the three cards side by side, each above its own words, with nothing pinned. */
-function StillDeck(p: Props) {
-  return (
-    <section className="bg-cream pb-20">
-      <Intro {...p} />
-      <ul className="mx-auto mt-14 grid max-w-[1360px] gap-8 px-6 md:grid-cols-3">
-        {cardsOf(p).map((card, i) => (
-          <li key={i}>
-            <div className="relative mb-6 aspect-[10/9] overflow-hidden round-32">
-              <Showcase scene={card.scene} />
-            </div>
-            <Words card={card} />
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-function Deck(p: Props) {
-  const cards = cardsOf(p);
+/** Heading, tabs, words and cards on one screen. Everything moves with the scroll itself. */
+function Deck({ p, pillars }: { p: Props; pillars: Pillar[] }) {
   const runway = useRef<HTMLDivElement>(null);
   const lenis = useLenis();
   const [active, setActive] = useState(0);
   const { scrollYProgress } = useScroll({ target: runway, offset: ["start start", "end end"] });
 
-  useMotionValueEvent(scrollYProgress, "change", (p) => {
-    setActive(swipes.filter(([from, to]) => p > (from + to) / 2).length);
+  useMotionValueEvent(scrollYProgress, "change", (now) => {
+    setActive(swipes.filter(([from, to]) => now > (from + to) / 2).length);
   });
 
   function goTo(i: number) {
@@ -161,75 +171,58 @@ function Deck(p: Props) {
     lenis?.scrollTo(top + rests[i] * (el.offsetHeight - window.innerHeight), { duration: 1.1 });
   }
 
-  const card = cards[active];
-  const onRight = active % 2 === 1;
-
   return (
-    <section id="services" data-part="Services" className="bg-cream">
-      <Intro {...p} />
-
-      {/* The first card starts close under the heading instead of half a screen below it. */}
-      <div ref={runway} className="relative h-[340vh] lg:mt-[min(0px,calc(64px-max(50vh-260px,100px)))] short:hidden">
-        <div className="sticky top-0 flex h-screen w-full items-center justify-center overflow-hidden px-6 max-lg:pt-18">
-          <div className="grid w-full max-w-[1360px] grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-8">
-            <div className="flex min-h-[236px] flex-col justify-end lg:col-span-3 lg:justify-center">
-              <AnimatePresence mode="wait" initial={false}>
-                {onRight ? (
-                  <div key={active} className="lg:hidden">
-                    <Copy card={card} />
-                  </div>
-                ) : (
-                  <Copy key={active} card={card} />
-                )}
-              </AnimatePresence>
+    <div ref={runway} className="relative h-[360vh]">
+      <div className="sticky top-0 flex h-screen flex-col justify-center overflow-hidden pt-14">
+        <div className={frame}>
+          {/* Solid from here up, so cards slide away under the heading. */}
+          <div className="relative z-40 flex items-end justify-between gap-8 border-b border-navy/12 pb-5 before:absolute before:-inset-x-10 before:bottom-0 before:h-screen before:bg-paper">
+            <div className="relative">
+              <Title p={p} />
             </div>
-            <div className="lg:col-span-6">
-              <div className="relative h-[min(40vh,460px)] w-full lg:h-[min(520px,calc(100vh-200px))]">
-                {cards.map((c, i) => (
-                  <DeckCard key={i} card={c} index={i} progress={scrollYProgress} />
+            <div className="relative flex shrink-0 gap-4 xl:gap-5">
+              {pillars.map(({ group }, i) => (
+                <Tab key={group.key} index={i} name={group.short} on={i === active} progress={scrollYProgress} onClick={() => goTo(i)} />
+              ))}
+            </div>
+          </div>
+          <div className="mt-9 grid grid-cols-12 items-center gap-14">
+            <div className="col-span-7 grid">
+              {pillars.map((pillar, i) => (
+                <DeckCopy key={pillar.group.key} pillar={pillar} index={i} progress={scrollYProgress} on={i === active} />
+              ))}
+            </div>
+            <div className="col-span-5">
+              <div className="relative mx-auto aspect-[420/440] max-w-[min(400px,56vh)]">
+                {pillars.map((pillar, i) => (
+                  <DeckCard key={pillar.group.key} pillar={pillar} index={i} progress={scrollYProgress} />
                 ))}
               </div>
             </div>
-            <div className="hidden lg:col-span-3 lg:block">
-              <AnimatePresence mode="wait" initial={false}>
-                {onRight && <Copy key={active} card={card} />}
-              </AnimatePresence>
-            </div>
-          </div>
-          <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1 lg:bottom-6">
-            {cards.map((c, i) => (
-              <button
-                key={i}
-                type="button"
-                aria-label={`Show ${c.name}`}
-                aria-current={i === active ? "step" : undefined}
-                onClick={() => goTo(i)}
-                className="group cursor-pointer px-1 py-3"
-              >
-                <span
-                  className={`block h-1 w-9 rounded-full transition-colors duration-300 ${
-                    i === active ? "bg-accent" : "bg-navy/20 group-hover:bg-slate-light"
-                  }`}
-                />
-              </button>
-            ))}
           </div>
         </div>
       </div>
+    </div>
+  );
+}
 
-      {/* Very short windows, such as a phone on its side, get a plain list. */}
-      <ul className="hidden space-y-10 px-6 py-14 short:block">
-        {cards.map((c, i) => (
-          <li key={i}>
-            <h3 className="display text-[30px]">{c.headline}</h3>
-            <p className="mt-3 max-w-[50ch] text-muted">{c.text}</p>
-            <Link href={c.link} className="mt-3 inline-block font-semibold text-accent">
-              {c.button}
-              <span className="sr-only"> about {c.name}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+export function ServicesDeckSection(p: Props) {
+  const editing = useEditMode();
+  const pillars = pillarsOf(p);
+  return (
+    <section id="services" data-part="Services" className="bg-paper">
+      {editing ? (
+        <Stack p={p} pillars={pillars} />
+      ) : (
+        <>
+          <div className="lg:[@media(min-height:640px)]:hidden">
+            <Stack p={p} pillars={pillars} />
+          </div>
+          <div className="hidden lg:[@media(min-height:640px)]:block">
+            <Deck p={p} pillars={pillars} />
+          </div>
+        </>
+      )}
     </section>
   );
 }

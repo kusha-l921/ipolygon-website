@@ -1,5 +1,3 @@
-import { films, pictures, type FilmName, type PictureName } from "@/lib/media";
-
 /*
  * One description per block. It gives the editor its fields, the page its default words, and the server
  * its checks, so the three can never disagree.
@@ -8,8 +6,6 @@ export type Prop =
   /** `optional` text may be left empty. Any other empty text shows its default. */
   | { kind: "text"; label: string; max: number; initial: string; long?: boolean; optional?: boolean; format?: TextFormat }
   | { kind: "link"; label: string; initial: string }
-  | { kind: "picture"; label: string; initial: PictureName }
-  | { kind: "film"; label: string; initial: FilmName }
   | { kind: "choice"; label: string; options: Record<string, string>; initial: string }
   | { kind: "group"; label: string; of: Shape }
   | { kind: "list"; label: string; of: Shape; min: number; max: number; initial: Record<string, unknown>[] };
@@ -18,17 +14,13 @@ export type TextFormat = "email" | "phone";
 export type Shape = Record<string, Prop>;
 
 export type PropsOf<S extends Shape> = {
-  -readonly [K in keyof S]: S[K] extends { kind: "picture" }
-    ? PictureName
-    : S[K] extends { kind: "film" }
-      ? FilmName
-      : S[K] extends { kind: "choice"; options: infer O }
-        ? keyof O & string
-        : S[K] extends { kind: "group"; of: infer G extends Shape }
-          ? PropsOf<G>
-          : S[K] extends { kind: "list"; of: infer G extends Shape }
-            ? PropsOf<G>[]
-            : string;
+  -readonly [K in keyof S]: S[K] extends { kind: "choice"; options: infer O }
+    ? keyof O & string
+    : S[K] extends { kind: "group"; of: infer G extends Shape }
+      ? PropsOf<G>
+      : S[K] extends { kind: "list"; of: infer G extends Shape }
+        ? PropsOf<G>[]
+        : string;
 };
 
 export const text = (label: string, initial: string, max = 120) => ({ kind: "text", label, initial, max }) as const;
@@ -39,8 +31,6 @@ export const maybeText = (label: string, initial: string, max = 120) =>
 export const email = (label: string, initial: string) => ({ ...text(label, initial, 80), format: "email" }) as const;
 export const phone = (label: string, initial: string) => ({ ...text(label, initial, 24), format: "phone" }) as const;
 export const link = (label: string, initial: string) => ({ kind: "link", label, initial }) as const;
-export const picture = (label: string, initial: PictureName) => ({ kind: "picture", label, initial }) as const;
-export const film = (label: string, initial: FilmName) => ({ kind: "film", label, initial }) as const;
 export const choice = <const O extends Record<string, string>>(label: string, options: O, initial: keyof O & string) =>
   ({ kind: "choice", label, options, initial }) as const;
 export const group = <const S extends Shape>(label: string, of: S) => ({ kind: "group", label, of }) as const;
@@ -85,10 +75,6 @@ function resolveOne(prop: Prop, raw: unknown): unknown {
       const value = typeof raw === "string" ? raw.trim() : "";
       return isSafeLink(value) ? value : prop.initial;
     }
-    case "picture":
-      return typeof raw === "string" && Object.hasOwn(pictures, raw) ? raw : prop.initial;
-    case "film":
-      return typeof raw === "string" && Object.hasOwn(films, raw) ? raw : prop.initial;
     case "choice":
       return typeof raw === "string" && Object.hasOwn(prop.options, raw) ? raw : prop.initial;
     case "group":
@@ -145,8 +131,6 @@ export function check(shape: Shape, raw: unknown, where: string): { problems: st
       problems.push(`${name}: ${formats[prop.format].help}`);
     else if (prop.kind === "link" && value.trim() && !isSafeLink(value.trim()))
       problems.push(`${name}: use a page like /contact, a section like #services, or a full https:// address.`);
-    else if (prop.kind === "picture" && !Object.hasOwn(pictures, value)) problems.push(`${name}: choose a picture from the list.`);
-    else if (prop.kind === "film" && !Object.hasOwn(films, value)) problems.push(`${name}: choose a film from the list.`);
     else if (prop.kind === "choice" && !Object.hasOwn(prop.options, value)) problems.push(`${name}: choose an option from the list.`);
     else keep[key] = value;
   }

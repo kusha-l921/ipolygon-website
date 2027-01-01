@@ -13,16 +13,16 @@ const fraunces = Fraunces({
 });
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 
-const title = "iPolygon | Smart digital marketing built to bring you buyers";
+const title = "iPolygon | AI-Powered Go-To-Market Agency";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://ipolygon.co"),
   title: { default: title, template: "%s | iPolygon" },
-  description: hero.sub,
-  openGraph: { siteName: "iPolygon", locale: "en_IN", title, description: hero.sub },
+  description: hero.tagline,
+  openGraph: { siteName: "iPolygon", locale: "en_IN", title, description: hero.tagline },
 };
 
-export const viewport: Viewport = { themeColor: "#161F29" };
+export const viewport: Viewport = { themeColor: "#F4F5F7" };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   // Sent with the page itself, so the right colours are there from the first moment.

@@ -19,32 +19,35 @@
 @custom-variant editing (&:is([data-editing] *));
 
 @theme {
-  /* iPolygon palette. */
-  --color-paper: #fffdf9;
-  --color-cream: #f7f2e9;
-  --color-sand: #ddd2bf;
-  --color-navy: #233140;
-  --color-navy-deep: #161f29;
+  /* iPolygon palette: whitish-grey canvas, white cards, charcoal-navy anchors. */
+  --color-paper: #f4f5f7;
+  --color-cream: #eceef2;
+  --color-sand: #e5e8ee;
+  --color-navy: #101722;
+  --color-navy-deep: #101722;
   /* Shade laid over photos, light words on navy, and white panels. */
-  --color-shade: #0f1722;
-  --color-ivory: #faf9f6;
-  --color-card: #fffdf9;
+  --color-shade: #0d131b;
+  --color-ivory: #f7f8fa;
+  --color-card: #ffffff;
   /* Cobalt. The first three are for solid shapes, and for text on light surfaces.
      On navy, text, icons and thin lines use accent-soft, because the others are too dark there. */
   --color-accent: #0038e8;
   --color-accent-hover: #0029b3;
   --color-accent-bright: #0044ff;
   --color-accent-soft: #4c82ff;
-  --color-accent-wash: #ebf1ff;
+  --color-accent-wash: #eaf0ff;
   --color-accent-line: rgb(0 56 232 / 0.22);
-  --color-slate: #485e75;
-  --color-slate-light: #a9bacb;
+  --color-slate: #566376;
+  --color-slate-light: #a8b3c4;
   --color-moss: #3f6b55;
   --color-moss-wash: #e1ebe2;
-  --color-ink: #233140;
-  --color-muted: #5b6875;
-  --color-line: rgb(35 49 64 / 0.12);
-  --color-line-dark: rgb(247 242 233 / 0.15);
+  --color-ink: #0f141c;
+  --color-muted: #525e70;
+  --color-line: #e2e6ee;
+  /* Inner pages: the second, slightly deeper surface, and the hairline around cards. */
+  --color-band: #eef0f4;
+  --color-edge: #dce2ee;
+  --color-line-dark: rgb(244 245 247 / 0.15);
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -130,14 +133,47 @@ html.lenis.lenis-stopped:not(.lenis-autoToggle) {
   }
 }
 
-/* White panel with a hairline and a soft, low shadow. */
+/* White panel with a hairline and a soft, neutral shadow. */
 @utility panel {
   border: 1px solid var(--color-line);
   background: var(--color-card);
   color: var(--color-ink);
   box-shadow:
-    0 1px 1px rgb(35 49 64 / 0.04),
-    0 2.5rem 5.6rem -3.1rem rgb(35 49 64 / 0.4);
+    0 1px 2px rgb(15 23 42 / 0.03),
+    0 18px 48px -20px rgb(15 23 42 / 0.08);
+}
+
+/* White slab with a visible thickness, lit from above. */
+@utility slab {
+  border: 1px solid var(--color-edge);
+  background: linear-gradient(180deg, #ffffff 0%, #fbfcff 100%);
+  color: var(--color-ink);
+  box-shadow:
+    inset 0 1.5px 0 #ffffff,
+    0 1px 0 #dfe5f2,
+    0 2px 0 #d2daeb,
+    0 3px 0 #c4cfe4,
+    0 4px 0 #b5c3dd,
+    0 14px 20px -8px rgb(15 23 42 / 0.14),
+    0 28px 44px -18px rgb(15 23 42 / 0.18),
+    0 12px 24px -12px rgb(0 56 232 / 0.12);
+}
+
+/* Faint grid of dots, for drawing boards and dark panels. */
+@utility dots {
+  background-image: radial-gradient(#d3dae6 1px, transparent 1.2px);
+  background-size: 20px 20px;
+}
+
+/* Marks a few words of a headline in cobalt italics. */
+@utility blue-tint {
+  & .tint {
+    color: var(--color-accent);
+    font-style: italic;
+  }
+  &:is(.on-dark *) .tint {
+    color: var(--color-accent-soft);
+  }
 }
 
 /* Masks leave room for tails and italics, so letters are never trimmed. */
@@ -162,14 +198,75 @@ html.lenis.lenis-stopped:not(.lenis-autoToggle) {
   animation: line-rise 0.95s var(--ease-out-soft) backwards;
 }
 
-@utility ripple {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: ripple 2.8s ease-out infinite;
+@utility pulse-ring {
+  animation: ripple 2.4s ease-out infinite;
+}
+
+/* The moving parts of the hero's GTM engine. Their timing is set where they are used. */
+@utility flow-light {
+  animation: flow-light 1s linear infinite both;
+}
+@utility flow-tick {
+  animation: flow-tick 1.5s ease-out infinite;
+}
+@utility flow-bar {
+  animation: flow-bar 1.5s ease-in-out infinite;
+}
+@utility flow-draw {
+  animation: flow-draw 2.4s ease-in-out infinite;
+}
+@utility hub-hit {
+  animation: hub-hit 0.9s ease-out infinite;
 }
 
 @utility rise {
   animation: rise 0.85s var(--ease-out-soft) backwards;
+}
+
+@keyframes flow-light {
+  from {
+    stroke-dashoffset: 5;
+  }
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+@keyframes flow-tick {
+  10% {
+    transform: scale(1.05);
+    border-color: var(--color-accent);
+  }
+  35% {
+    transform: none;
+  }
+}
+
+@keyframes flow-bar {
+  50% {
+    transform: scaleY(0.6);
+  }
+}
+
+@keyframes flow-draw {
+  from {
+    stroke-dashoffset: 100;
+  }
+  55%,
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes hub-hit {
+  from {
+    opacity: 0.28;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.6);
+  }
 }
 
 @keyframes line-rise {
@@ -204,7 +301,7 @@ html.lenis.lenis-stopped:not(.lenis-autoToggle) {
 @media (prefers-reduced-motion: reduce) {
   .rise,
   .line-rise,
-  .ripple {
+  .pulse-ring {
     animation: none;
   }
 
@@ -212,4 +309,43 @@ html.lenis.lenis-stopped:not(.lenis-autoToggle) {
     opacity: 1 !important;
     transform: none !important;
   }
+}
+
+/* Thick white slab for the homepage impact cards, lit from the top left. Goes on a plain div inside the moving
+   card, because it sets its own transform. */
+.impact-card-3d {
+  background: linear-gradient(180deg, #ffffff 0%, #f8faff 100%);
+  border: 1px solid #d5dceb;
+  border-radius: calc(22px * var(--round));
+  transform: perspective(900px) rotateX(6deg) rotateY(-7deg);
+  transform-style: preserve-3d;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 1),
+    1px 1px 0 #dfe5f2,
+    2px 2px 0 #d2daeb,
+    3px 3px 0 #c4cfe4,
+    4px 4px 0 #b5c3dd,
+    5px 5px 0 #a5b6d5,
+    6px 6px 0 #94a7cc,
+    12px 16px 22px -4px rgba(15, 23, 42, 0.22),
+    24px 36px 54px -10px rgba(15, 23, 42, 0.3),
+    12px 22px 38px -8px rgba(0, 56, 232, 0.16);
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.impact-card-3d:hover {
+  transform: perspective(900px) rotateX(2deg) rotateY(-2deg) translateY(-4px);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 1),
+    1px 1px 0 #dfe5f2,
+    2px 2px 0 #d2daeb,
+    3px 3px 0 #c4cfe4,
+    4px 4px 0 #b5c3dd,
+    5px 5px 0 #a5b6d5,
+    6px 6px 0 #94a7cc,
+    14px 22px 28px -4px rgba(15, 23, 42, 0.24),
+    28px 46px 66px -10px rgba(15, 23, 42, 0.32),
+    14px 26px 44px -8px rgba(0, 56, 232, 0.2);
 }

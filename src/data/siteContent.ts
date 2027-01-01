@@ -6,181 +6,125 @@ export const company = {
   email: "info@polygonpixels.com",
   phone: "+91 81698 52929",
   phoneHref: "tel:+918169852929",
-  address: ["Enam Sambhav, WeWork BKC", "C-20, G Block, Bandra Kurla Complex", "Mumbai 400051"],
-  summary: "We help your business look good, get found and win more customers.",
+  address: ["Enam Sambhav, WeWork BKC", "Bandra Kurla Complex", "Mumbai 400051"],
+  summary: "One senior team for visibility, growth, studio and AI. Since 2017.",
 } as const;
 
 export const hero = {
-  titleTop: "Smart digital marketing",
-  titleBottom: "built to bring you",
-  titleAccent: "buyers.",
-  sub: "We make your business look great online, reach the right people, and fill your calendar with real leads.",
+  lineOne: "Your entire",
+  accent: "Go-To-Market,",
+  lineThree: "built to compound.",
+  tagline:
+    "We connect visibility, outbound, brand design, and AI systems into one unified engine—so the right buyers find you, trust you, and buy.",
 } as const;
 
+/** The About page. */
 export const about = {
-  eyebrow: "ABOUT US",
-  heading: "We turn online attention into real business.",
-  body: "Most businesses waste money on marketing that gets likes instead of real customers. At iPolygon, we keep things simple. We use smart digital marketing—from making your brand stand out online to reaching the exact people ready to buy—so you get steady leads, real sales calls, and measurable growth. No confusing buzzwords, just results you can see.",
-  mission:
-    "To help our clients grow. We do our best work, make good marketing easy to get, use the latest tools, and build every plan around what your business wants.",
-  vision: "To be the partner any business can count on when it is ready to grow.",
-  values: [
-    {
-      title: "Numbers Over Guesswork",
-      text: "We check what brings real customers and focus your budget only on what works.",
-    },
-    {
-      title: "Everything Under One Roof",
-      text: "Your marketing, social media, and brand design handled together by one team.",
-    },
-    {
-      title: "Simple, Honest English",
-      text: "Clear updates anyone can understand—never hiding behind confusing buzzwords.",
-    },
-  ],
+  eyebrow: "ABOUT IPOLYGON",
+  heading: "Built to make Go-To-Market work as one.",
+  body: "We started in Mumbai in 2017. Over 9+ years we have helped 100+ businesses replace scattered vendors with one connected growth engine.",
+  principles: {
+    eyebrow: "HOW WE OPERATE",
+    heading: "Simple rules, kept every day.",
+    items: [
+      { title: "One Senior Team", text: "The people who plan your growth are the people who run it." },
+      { title: "Connected Channels", text: "Search, ads, design and AI share one plan and one set of data." },
+      { title: "Built Around Buyers", text: "Every page, ad and message starts with what your buyer needs to know." },
+      { title: "AI Where It Matters", text: "AI takes the repeat work. People make the decisions." },
+    ],
+  },
+  place: { eyebrow: "WHERE WE WORK", heading: "Find us in the heart of BKC." },
 } as const;
 
-export const statsHeading = "Real reach. Real businesses. Real growth.";
+/** The About section on the homepage. */
+export const aboutHome = {
+  eyebrow: "ABOUT IPOLYGON",
+  heading: "One GTM partner.\nZero silos.",
+  summary:
+    "Founded in 2017 in Mumbai, iPolygon replaces fragmented marketing agencies with one senior team running visibility, growth, design, and AI together.",
+  before: {
+    label: "BEFORE IPOLYGON",
+    text: "Separate vendors for SEO, ads, design, and tech mean slow handoffs and scattered data.",
+  },
+  after: {
+    label: "WITH IPOLYGON",
+    text: "All 4 GTM pillars run on one shared strategy—so every channel compounds the next.",
+  },
+  proof: ["Est. 2017", "100+ Clients", "4 GTM Pillars"],
+  /** What each card says before and after the four come together. */
+  cards: [
+    { oldName: "SEO Agency", oldText: "Siloed traffic", name: "GTM Visibility", text: "SEO · AEO · Social" },
+    { oldName: "Ad Buyers", oldText: "No landing-page sync", name: "GTM Growth", text: "Ads · Media · Outreach" },
+    { oldName: "Design Studio", oldText: "Pretty, not built to convert", name: "GTM Studio", text: "Brand · UI/UX · Web" },
+    { oldName: "Tech Vendors", oldText: "Disconnected tools", name: "GTM Intelligence", text: "AI Agents · Software" },
+  ],
+  badge: "One Strategy · Shared Data · Compounding Growth",
+} as const;
+
+export const statsHeading = "PROVEN IN NUMBERS";
 
 /** Every number here appears on the ipolygon.co homepage. */
 export const stats = [
-  { big: "10M+", label: "Real Eyes Reached", note: "Visits we have brought to our clients online" },
-  { big: "100+", label: "Businesses Helped", note: "Clients who have trusted us to help them grow" },
-  { big: "1M+", label: "Revenue Generated", note: "Money our work has helped clients earn" },
+  { big: "2017", label: "Founded", note: "In Mumbai, 9+ years ago" },
+  { big: "100+", label: "Businesses Helped", note: "Across our four GTM pillars" },
+  { big: "1M+", label: "Revenue Generated", note: "Earned by our clients" },
+  { big: "10M+", label: "Real Eyes Reached", note: "Visits brought to our clients" },
 ] as const;
 
 export const impact = {
-  heading: "10M+ real eyes reached\nfor 100+ growing businesses.",
-} as const;
-
-export const reach = {
-  heading: "Helping businesses grow from Mumbai and beyond.",
-  sub: "100+ companies trusted iPolygon to get noticed and win real customers.",
+  eyebrow: "PROVEN IMPACT",
+  heading: "Real results for\n100+ growing brands.",
+  sub: "9+ years building Go-To-Market engines that actually convert.",
 } as const;
 
 export const approach = {
   eyebrow: "OUR APPROACH",
-  heading: "Marketing shouldn't feel complicated.",
+  heading: "Go-To-Market shouldn't feel complicated.",
   items: [
     {
-      caption: "Look Great",
-      title: "A Look That Builds Instant Trust",
-      text: "We make your logo, colours and pictures look good together, so people are happy to choose you.",
+      caption: "Audit & Map",
+      title: "One clear GTM plan.",
+      text: "We map your buyers, audit your channels, and pinpoint the fastest path to real enquiries.",
+      chip: "Week 1 · GTM Blueprint",
     },
     {
-      caption: "Get Found",
-      title: "A Plan Built Around Real Buyers",
-      text: "We go after the people who need what you sell, not empty likes that don't bring real buyers.",
+      caption: "Build & Launch",
+      title: "Everything goes live together.",
+      text: "Your brand, website, search, ads, and outreach launch in sync—no waiting on separate vendors.",
+      chip: "4 Pillars · Live in Sync",
     },
     {
-      caption: "Keep Growing",
-      title: "Do More of What Works",
-      text: "We look at the numbers with you, keep what brings customers, and stop what doesn't.",
+      caption: "Automate & Compound",
+      title: "Smarter every single week.",
+      text: "AI workflows cut manual busywork while live attribution doubles down on what actually converts.",
+      chip: "AI Agents · Compounding ROI",
     },
   ],
 } as const;
 
 export const closing = {
-  heading: "Ready to grow your business?",
-  sub: "Reach out to our team in Mumbai and let's talk about what your business needs next.",
+  eyebrow: "START YOUR GTM ENGINE",
+  heading: "Ready to build a Go-To-Market that compounds?",
+  sub: "One senior team across visibility, growth, studio, and AI. Zero vendor handoffs.",
+} as const;
+
+/** The same invitation at the end of the services page. */
+export const unsure = {
+  eyebrow: "NOT SURE WHERE TO START?",
+  heading: "Let's find your first move.",
+  sub: "Tell us where growth is stuck. We'll point you to the right service.",
 } as const;
 
 export const contact = {
-  eyebrow: "CONTACT US",
-  heading: "We would love to hear from you.",
+  eyebrow: "CONTACT IPOLYGON",
+  heading: "Let's map your Go-To-Market.",
+  sub: "Tell us what you're building. You'll hear back directly from our senior team.",
+  steps: ["Quick Review", "20-Min GTM Audit", "Clear Action Plan"],
 } as const;
-
-export type ServiceId = "marketing" | "social-media" | "designing";
-
-export type Service = {
-  id: ServiceId;
-  href: string;
-  name: string;
-  headline: string;
-  /** Two short lines beside the card on the homepage. */
-  short: string;
-  copy: string;
-  itemsHeading: string;
-  items: { title: string; text: string }[];
-};
 
 export const servicesIntro = {
-  heading: "Three clear ways we help your business grow.",
-  sub: "Your marketing, your social media and your design, all handled by one team.",
+  /** Above the cards on the homepage. */
+  heading: "One Go-To-Market engine, four connected parts.",
+  title: "Four pillars. Ten GTM services. One engine.",
+  sub: "Pick the part you need today. Each one makes the others work harder.",
 } as const;
-
-export const services: Service[] = [
-  {
-    id: "marketing",
-    href: "/services/marketing",
-    name: "Smart Marketing",
-    headline: "Bring the right buyers straight to your business.",
-    short: "We help people find you on Google and give them a good reason to get in touch.",
-    copy: "We help people find you when they search on Google, and we reach the exact people who need what you sell. We follow real numbers, not guesswork.",
-    itemsHeading: "What we do to bring you customers.",
-    items: [
-      {
-        title: "Finding new customers",
-        text: "We look for people who could really buy from you, and give them a good reason to call or write to you.",
-      },
-      {
-        title: "Showing up on Google",
-        text: "When someone searches for what you sell, you want to be there. We help your business show up so more people find you.",
-      },
-      {
-        title: "Small tests, faster growth",
-        text: "We try a new idea in a small way first. If people like it, we do more of it. If they don't, we stop.",
-      },
-      {
-        title: "Simple reports",
-        text: "We turn your numbers into easy charts, so you can see what is going well and decide what to do next.",
-      },
-    ],
-  },
-  {
-    id: "social-media",
-    href: "/services/marketing#social-media",
-    name: "Social Media",
-    headline: "Social media that brings you real customers.",
-    short: "We plan, design and post for you, so your page stays active and people get in touch.",
-    copy: "We look after your social media from start to finish. You get a page that stays active, looks good and brings in real enquiries.",
-    itemsHeading: "How we look after your social media.",
-    items: [
-      {
-        title: "Planning what to post",
-        text: "We make a clear plan for the weeks ahead, so you always know what is going up and when.",
-      },
-      {
-        title: "Making and sharing posts",
-        text: "We write and design each post, then share it for you. You can get on with running your business.",
-      },
-      {
-        title: "Staying close to your customers",
-        text: "We look after your page and how people see you online, so followers feel heard and come back.",
-      },
-    ],
-  },
-  {
-    id: "designing",
-    href: "/services/designing",
-    name: "Brand & Design",
-    headline: "Make your business look sharp, clear, and trustworthy.",
-    short: "We design the logo, colours and pictures that help people remember and trust you.",
-    copy: "People decide whether they trust a business in seconds. We design logos, colours and pictures that make them want to choose yours.",
-    itemsHeading: "What we design for you.",
-    items: [
-      {
-        title: "Your logo",
-        text: "We design a logo that is simple, looks right for your business and is easy to remember.",
-      },
-      {
-        title: "Your colours and style",
-        text: "We choose the colours, letters and style that go with it, so people know it is you wherever they see you.",
-      },
-      {
-        title: "Pictures and posts",
-        text: "We design the pictures you share, so everything looks like it comes from the same business.",
-      },
-    ],
-  },
-];

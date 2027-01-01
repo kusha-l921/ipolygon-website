@@ -1,4 +1,5 @@
 import { blocks, pageBlocks, requiredBlock, type BlockName } from "./blocks";
+import { unsure } from "@/data/siteContent";
 import type { PageKey } from "./pages";
 import { check, resolve } from "./schema";
 
@@ -9,13 +10,13 @@ export type PageData = { root: { props: Record<string, never> }; content: PageBl
 const MAX_BLOCKS = 60;
 const isId = (v: unknown): v is string => typeof v === "string" && /^[\w-]{1,100}$/.test(v);
 
-/** `space` is the room above the closing invitation, which depends on what stands before it. */
-const start = (key: PageKey, space = "none"): PageData => ({
+/** `closing` is what differs in the closing invitation of this page. */
+const start = (key: PageKey, closing: Record<string, string> = {}): PageData => ({
   root: { props: {} },
   content: pageBlocks[key].map((type) => ({
     type,
     props: {
-      ...resolve(blocks[type].props, type === "ClosingCtaSection" ? { space } : undefined),
+      ...resolve(blocks[type].props, type === "ClosingCtaSection" ? closing : undefined),
       id: `${key}-${type}`,
     },
   })),
@@ -24,16 +25,17 @@ const start = (key: PageKey, space = "none"): PageData => ({
 /** The site as it is built. Shown until something is published, and again after a reset. */
 export const defaultPages: Record<PageKey, PageData> = {
   home: start("home"),
-  about: start("about", "large"),
-  services: start("services"),
-  "services-marketing": start("services-marketing", "medium"),
-  "services-designing": start("services-designing"),
+  about: start("about", { space: "medium" }),
+  services: start("services", { ...unsure, ending: "first move.", button2: "", look: "light", space: "medium" }),
   contact: start("contact"),
 };
 
+/** Sections that no longer exist. Pages saved while they did are read, and published, as if they were never there. */
+const removedBlocks = new Set(["DotMatrixReachSection", "AboutStorySection", "ContactHeroSection"]);
+
 const contentOf = (raw: unknown) => {
   const content = (raw as PageData | null)?.content;
-  return Array.isArray(content) ? content : null;
+  return Array.isArray(content) ? content.filter((block) => !removedBlocks.has(block?.type)) : null;
 };
 
 /** A page that is safe to show, from anything saved. Unknown blocks are left out; null means nothing usable is left. */

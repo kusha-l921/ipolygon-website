@@ -109,7 +109,7 @@ export function ContactForm({ to, form, done: after }: Words & { to: string }) {
                 setErrors((x) => ({ ...x, [f.id]: undefined }));
               },
               className:
-                "mt-2 block w-full round-14 border border-navy/40 bg-paper px-4 py-3 text-[17px] transition-colors hover:border-ink focus:border-accent focus:outline-2 focus:outline-offset-0 focus:outline-accent aria-invalid:border-red-600",
+                "mt-2 block w-full round-14 border border-[#cbd3e0] bg-paper px-4 py-3 text-[17px] transition-colors hover:border-muted focus:border-accent focus:bg-white focus:outline-3 focus:outline-offset-0 focus:outline-accent/25 aria-invalid:border-red-600",
             };
             return (
               <div key={f.id}>
@@ -125,7 +125,7 @@ export function ContactForm({ to, form, done: after }: Words & { to: string }) {
               </div>
             );
           })}
-          <button type="submit" className={`cursor-pointer ${buttonClass("primary")}`}>
+          <button type="submit" className={`w-full cursor-pointer sm:w-auto sm:px-9 ${buttonClass("primary")}`}>
             {form.button} <Arrow />
           </button>
         </motion.form>

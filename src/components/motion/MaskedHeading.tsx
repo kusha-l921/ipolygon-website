@@ -15,7 +15,7 @@ export function MaskedHeading({
   className = "",
 }: {
   text: string;
-  /** Closing words of `text` shown in the second tone. Ignored when `text` does not end with them. */
+  /** Words of `text` shown in the second tone. Ignored when `text` does not contain them. */
   tint?: string;
   as?: "h1" | "h2" | "h3" | "p";
   className?: string;
@@ -24,9 +24,9 @@ export function MaskedHeading({
   const words = text
     .split("\n")
     .flatMap((line, l) => line.split(" ").map((word, w) => ({ word, newLine: l > 0 && w === 0 })));
-  const last = tint.split(/\s+/).filter(Boolean);
-  const tinted = last.length > 0 && last.every((w, i) => w === words[words.length - last.length + i]?.word);
-  const tintFrom = tinted ? words.length - last.length : Infinity;
+  const tinted = tint.split(/\s+/).filter(Boolean);
+  const tintFrom = tinted.length ? words.findLastIndex((_, at) => tinted.every((w, i) => w === words[at + i]?.word)) : -1;
+  const isTinted = (i: number) => tintFrom >= 0 && i >= tintFrom && i < tintFrom + tinted.length;
   const editing = useEditMode();
   const ref = useRef<HTMLHeadingElement>(null);
   const inView = useInView(ref, { once: true, margin: "0px 0px -5% 0px" });
@@ -55,7 +55,7 @@ export function MaskedHeading({
       {words.map(({ word, newLine }, i) => (
         <Fragment key={i}>
           {newLine ? <br /> : i > 0 && " "}
-          <span className={`word-mask ${i >= tintFrom ? "tint" : ""}`}>
+          <span className={`word-mask ${isTinted(i) ? "tint" : ""}`}>
             <span
               data-reveal
               className="inline-block"

@@ -1,72 +1,92 @@
 import Link from "next/link";
-import { company, services } from "@/data/siteContent";
+import { company } from "@/data/siteContent";
+import { groupHref, gtmGroups, serviceHref } from "@/lib/gtm-services";
 import { Logo } from "@/components/ui/Logo";
 
-const columns = [
-  {
-    title: "Services",
-    links: [{ href: "/services", name: "All Services" }, ...services.map((s) => ({ href: s.href, name: s.name }))],
-  },
-  {
-    title: "Company",
-    links: [
-      { href: "/", name: "Home" },
-      { href: "/about", name: "About Us" },
-      { href: "/contact", name: "Contact Us" },
-    ],
-  },
+const pages = [
+  { href: "/", name: "Home" },
+  { href: "/about", name: "About" },
+  { href: "/services", name: "Services" },
+  { href: "/contact", name: "Contact" },
 ];
 
+const quiet = "text-muted transition-colors hover:text-accent";
+
 export function Footer() {
-  const linkClass = "transition-colors hover:text-accent";
   return (
-    <footer className="overflow-x-clip border-t border-line bg-linear-to-b from-paper from-35% to-cream">
-      <div className="mx-auto grid max-w-[1360px] gap-x-8 gap-y-12 px-5 pt-16 sm:grid-cols-2 sm:px-8 lg:grid-cols-12 lg:pt-20">
-        <div className="lg:col-span-4">
-          <Logo tone="black" className="h-10" />
-          <p className="mt-5 font-semibold">
-            {company.legal} ({company.brand})
-          </p>
-          <p className="mt-2 max-w-[34ch] leading-relaxed text-muted">{company.summary}</p>
+    <footer className="overflow-x-clip border-t border-edge bg-band">
+      <div className="mx-auto max-w-[1296px] px-5 sm:px-8 xl:px-0">
+        <div className="grid gap-10 py-14 lg:grid-cols-12 lg:gap-8 lg:py-16">
+          <div className="lg:col-span-5">
+            <Logo tone="black" className="h-10" />
+            <p className="mt-5 max-w-[38ch] text-[17px] leading-relaxed text-muted">{company.summary}</p>
+          </div>
+          <address className="grid gap-8 not-italic sm:grid-cols-2 lg:col-span-6 lg:col-start-7">
+            <div>
+              <h2 className="text-[15px] font-semibold">Talk to us</h2>
+              <p className="mt-3">
+                <a href={`mailto:${company.email}`} className={quiet}>
+                  {company.email}
+                </a>
+              </p>
+              <p className="mt-2">
+                <a href={company.phoneHref} className={quiet}>
+                  {company.phone}
+                </a>
+              </p>
+            </div>
+            <div>
+              <h2 className="text-[15px] font-semibold">Visit us</h2>
+              <p className="mt-3 leading-relaxed text-muted">
+                {company.address.map((line) => (
+                  <span key={line} className="block">
+                    {line}
+                  </span>
+                ))}
+              </p>
+            </div>
+          </address>
         </div>
-        {columns.map((c) => (
-          <nav
-            key={c.title}
-            aria-label={c.title}
-            className={c.title === "Services" ? "lg:col-span-3" : "lg:col-span-2"}
-          >
-            <h2 className="text-[15px] text-muted">{c.title}</h2>
-            <ul className="mt-4 space-y-3">
-              {c.links.map((l) => (
+
+        <nav aria-label="GTM services" className="grid gap-x-8 gap-y-10 border-t border-edge py-12 sm:grid-cols-2 lg:grid-cols-4">
+          {gtmGroups.map((g, i) => (
+            <div key={g.key}>
+              <h2 className="text-[15px] font-semibold">
+                <Link href={groupHref(g)} className="transition-colors hover:text-accent">
+                  <span className="mr-2 font-mono text-[13px] font-normal text-accent">0{i + 1}</span>
+                  {g.name}
+                </Link>
+              </h2>
+              <ul className="mt-4 space-y-2.5 text-[15px]">
+                {g.services.map((s) => (
+                  <li key={s.slug}>
+                    <Link href={serviceHref(s)} className={quiet}>
+                      {s.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
+
+        <div className="flex flex-col gap-5 border-t border-edge py-7 text-[15px] sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-muted">
+            © 2026 {company.legal} ({company.brand}). All rights reserved.
+          </p>
+          <nav aria-label="Pages">
+            <ul className="flex flex-wrap gap-x-6 gap-y-2 font-medium">
+              {pages.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className={linkClass}>
+                  <Link href={l.href} className="transition-colors hover:text-accent">
                     {l.name}
                   </Link>
                 </li>
               ))}
             </ul>
           </nav>
-        ))}
-        <div className="lg:col-span-3">
-          <h2 className="text-[15px] text-muted">Contact</h2>
-          <address className="mt-4 space-y-3 not-italic">
-            <p className="leading-relaxed">{company.address.join(", ")}</p>
-            <p>
-              <a href={`mailto:${company.email}`} className={linkClass}>
-                {company.email}
-              </a>
-            </p>
-            <p>
-              <a href={company.phoneHref} className={linkClass}>
-                {company.phone}
-              </a>
-            </p>
-          </address>
         </div>
       </div>
-      <p className="mx-auto mt-16 max-w-[1360px] px-5 pb-10 text-sm text-muted sm:px-8">
-        © 2026 {company.legal} ({company.brand}). All rights reserved.
-      </p>
     </footer>
   );
 }

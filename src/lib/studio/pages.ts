@@ -3,8 +3,6 @@ export const pages = {
   home: { path: "/", name: "Home" },
   about: { path: "/about", name: "About" },
   services: { path: "/services", name: "Services" },
-  "services-marketing": { path: "/services/marketing", name: "Smart Marketing" },
-  "services-designing": { path: "/services/designing", name: "Brand & Design" },
   contact: { path: "/contact", name: "Contact" },
 } as const;
 

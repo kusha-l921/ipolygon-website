@@ -1,23 +1,26 @@
 import type { Metadata } from "next";
 import { SiteShell } from "@/components/layout/SiteShell";
-import { PageHero } from "@/components/layout/PageHero";
+import { PageIntro } from "@/components/layout/PageIntro";
 import { ButtonLink } from "@/components/ui/Button";
+import { LostVisual } from "@/components/visuals/PageVisuals";
 
 export const metadata: Metadata = { title: "Page not found" };
 
 export default function NotFound() {
   return (
     <SiteShell>
-      <PageHero
-        picture="lostHero"
-        label="PAGE NOT FOUND"
-        title="We can't find that page."
+      <PageIntro
+        label={<p className="label">PAGE NOT FOUND</p>}
+        title="This page went off the map."
+        accent="off the map."
         text="It may have moved, or the address may be wrong."
+        art={<LostVisual />}
       >
-        <div className="mt-9">
-          <ButtonLink href="/">Home</ButtonLink>
-        </div>
-      </PageHero>
+        <ButtonLink href="/">Back to Home</ButtonLink>
+        <ButtonLink href="/services" variant="light" arrow={false}>
+          See All Services
+        </ButtonLink>
+      </PageIntro>
     </SiteShell>
   );
 }

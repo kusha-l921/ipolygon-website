@@ -111,7 +111,7 @@ export function Navbar() {
         {/* Soft shade that keeps the bare links readable on any picture. */}
         <div
           aria-hidden
-          className={`absolute inset-x-0 top-0 h-32 bg-linear-to-b from-navy-deep/65 to-navy-deep/0 transition-opacity duration-500 over-light:from-cream/80 over-light:to-cream/0 ${
+          className={`absolute inset-x-0 top-0 h-32 bg-linear-to-b from-navy-deep/65 to-navy-deep/0 transition-opacity duration-500 over-light:from-paper/85 over-light:to-paper/0 ${
             corner ? "opacity-0" : ""
           }`}
         />
@@ -176,7 +176,7 @@ export function Navbar() {
                 aria-controls="studio-menu"
                 onClick={() => setOpenOn(open ? null : pathname)}
                 className={`mr-1 flex h-11 cursor-pointer items-center gap-3 rounded-full px-3 text-[15px] font-medium transition-[background-color,color,scale] duration-300 active:scale-95 sm:px-4 ${
-                  corner ? "text-ivory hover:bg-white/10" : "text-ivory over-light:text-navy-deep"
+                  corner ? "text-ivory hover:bg-white/10" : "text-ivory over-light:text-ink"
                 }`}
               >
                 <span aria-hidden className="hidden sm:grid">

@@ -8,11 +8,11 @@ import { PageBoundary } from "./PageBoundary";
 import { renderersOf } from "./renderers";
 import { sharedViews, type Views } from "./views/shared";
 
-/** Tells the header which colour to use at the top, when a page opens with something other than a picture. */
+/** Tells the header which colour to use at the top, when a page opens with something other than its own opening. */
 function TopTone({ data }: { data: PageData }) {
   const { type, props } = data.content[0];
   if (type.endsWith("HeroSection")) return null; // These say it themselves.
-  const dark = type === "CircularRevolutionSection" || type === "AboutStatsSection" || props.background === "navy";
+  const dark = props.background === "navy";
   return <span hidden data-page-top={dark ? "dark" : "light"} />;
 }
 

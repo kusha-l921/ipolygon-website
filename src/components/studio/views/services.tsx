@@ -1,5 +1,5 @@
-import { PageHero } from "@/components/layout/PageHero";
+import { ServicesHeroSection } from "@/components/pages/ServicesHeroSection";
 import { ServicesListSection } from "@/components/pages/ServicesListSection";
 import type { Views } from "./shared";
 
-export const servicesViews = { ServicesHeroSection: PageHero, ServicesListSection } satisfies Partial<Views>;
+export const servicesViews = { ServicesHeroSection, ServicesListSection } satisfies Partial<Views>;

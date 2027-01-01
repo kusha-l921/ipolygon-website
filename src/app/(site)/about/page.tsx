@@ -5,7 +5,7 @@ import { aboutViews } from "@/components/studio/views/about";
 export const metadata: Metadata = {
   title: "About Us",
   description:
-    "iPolygon is a digital marketing team in Mumbai that keeps marketing simple and focused on real customers.",
+    "iPolygon is a Go-To-Market team in Mumbai. Since 2017, one senior team for visibility, growth, studio and AI.",
 };
 
 export default function AboutPage() {

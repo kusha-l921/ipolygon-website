@@ -15,8 +15,10 @@ export function HeroShell({
   under = "bg-paper",
   light = false,
   part,
+  tall = false,
 }: {
-  backdrop: ReactNode;
+  /** Picture or film behind the words. Without it, the section is plain. */
+  backdrop?: ReactNode;
   children: ReactNode;
   className?: string;
   /** Colour of the section below, seen behind the rounded corners. */
@@ -24,9 +26,11 @@ export function HeroShell({
   light?: boolean;
   /** Name shown in the header while this section is on screen. */
   part?: string;
+  /** For a section that can be taller than the screen: it starts to leave once its end is in view. */
+  tall?: boolean;
 }) {
   const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  const { scrollYProgress } = useScroll({ target: ref, offset: [tall ? "end end" : "start start", "end start"] });
   const clipPath = useScrub(scrollYProgress, [0, 0.25], [square, rounded], square);
   const scale = useScrub(scrollYProgress, [0, 0.6], [1, 0.97], 1);
   const backY = useScrub(scrollYProgress, [0, 1], ["0%", "14%"], "0%");
@@ -38,11 +42,13 @@ export function HeroShell({
     <section ref={ref} data-page-top={light ? "light" : "dark"} data-part={part} className={under}>
       <motion.div
         style={{ clipPath, scale }}
-        className={`relative origin-bottom overflow-hidden ${light ? "bg-cream text-ink" : "on-dark bg-navy-deep text-cream"} ${className}`}
+        className={`relative origin-bottom overflow-hidden ${light ? "bg-paper text-ink" : "on-dark bg-navy-deep text-cream"} ${className}`}
       >
-        <motion.div style={{ y: backY, scale: backScale }} className="absolute inset-0">
-          {backdrop}
-        </motion.div>
+        {backdrop && (
+          <motion.div style={{ y: backY, scale: backScale }} className="absolute inset-0">
+            {backdrop}
+          </motion.div>
+        )}
         <motion.div style={{ y: textY, opacity: textOpacity }} className="relative w-full">
           {children}
         </motion.div>

@@ -1,64 +1,12 @@
 "use client";
 
-import Image from "next/image";
-import { useId, useState } from "react";
+import { useId } from "react";
 import { FieldLabel, type Field } from "@puckeditor/core";
-import { films, pictureAlts, pictures, type FilmName, type PictureName } from "@/lib/media";
+import { groupHref, gtmGroups, gtmServices, serviceHref } from "@/lib/gtm-services";
 import { pages } from "@/lib/studio/pages";
 import { isSafeLink, resolve, type Prop, type Shape } from "@/lib/studio/schema";
 
-const words = (key: string) => key.replace(/([A-Z])/g, " $1").replace(/^./, (c) => c.toUpperCase());
-const photoOptions = (Object.keys(pictures) as PictureName[]).map((key) => ({
-  key,
-  src: pictures[key],
-  name: pictureAlts[key] ?? words(key),
-}));
-const filmOptions = (Object.keys(films) as FilmName[]).map((key) => ({
-  key,
-  src: films[key].poster,
-  name: `${words(key)} film`,
-}));
-
 type Input = { value: string; onChange: (value: string) => void; label: string };
-
-/** Every file in public/media that the site knows, as small pictures. Nobody has to type a path. */
-function MediaPicker({ value, onChange, label, options }: Input & { options: typeof photoOptions | typeof filmOptions }) {
-  const [open, setOpen] = useState(false);
-  const chosen = options.find((o) => o.key === value) ?? options[0];
-  return (
-    <FieldLabel label={label} el="div">
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-        className="flex w-full cursor-pointer items-center gap-3 rounded-md border border-navy/25 bg-white p-2 text-left text-[13px] hover:border-navy/60"
-      >
-        <Image src={chosen.src} alt="" width={72} height={48} className="h-12 w-18 shrink-0 rounded object-cover" />
-        <span className="line-clamp-2 flex-1">{chosen.name}</span>
-        <span className="font-semibold text-[#0038e8]">{open ? "Close" : "Change"}</span>
-      </button>
-      {open && (
-        <div className="mt-2 grid max-h-80 grid-cols-2 gap-2 overflow-y-auto rounded-md border border-navy/15 bg-white p-2">
-          {options.map((o) => (
-            <button
-              key={o.key}
-              type="button"
-              aria-pressed={o.key === value}
-              onClick={() => {
-                onChange(o.key);
-                setOpen(false);
-              }}
-              className={`cursor-pointer rounded p-1 text-left text-[11px] leading-tight hover:bg-navy/8 ${o.key === value ? "outline-2 outline-[#0038e8]" : ""}`}
-            >
-              <Image src={o.src} alt="" width={150} height={90} className="mb-1 h-18 w-full rounded object-cover" />
-              <span className="line-clamp-2">{o.name}</span>
-            </button>
-          ))}
-        </div>
-      )}
-    </FieldLabel>
-  );
-}
 
 function LinkInput({ value, onChange, label }: Input) {
   const id = useId();
@@ -80,8 +28,17 @@ function LinkInput({ value, onChange, label }: Input) {
             {p.name}
           </option>
         ))}
-        <option value="#services">Service cards on the homepage</option>
-        <option value="/services/marketing#social-media">Social Media</option>
+        <option value="#services">GTM pillars on the homepage</option>
+        {gtmGroups.map((g) => (
+          <option key={g.slug} value={groupHref(g)}>
+            {g.name}
+          </option>
+        ))}
+        {gtmServices.map((s) => (
+          <option key={s.slug} value={serviceHref(s)}>
+            {s.name}
+          </option>
+        ))}
       </datalist>
       {wrong && (
         <span role="alert" className="mt-1.5 block text-[12px] leading-snug font-normal text-red-700">
@@ -102,20 +59,6 @@ function toField(prop: Prop): Field {
         type: "custom",
         label,
         render: ({ value, onChange }) => <LinkInput label={label} value={value} onChange={onChange} />,
-      };
-    case "picture":
-    case "film":
-      return {
-        type: "custom",
-        label,
-        render: ({ value, onChange }) => (
-          <MediaPicker
-            label={label}
-            value={value}
-            onChange={onChange}
-            options={prop.kind === "film" ? filmOptions : photoOptions}
-          />
-        ),
       };
     case "choice": {
       const options = Object.entries(prop.options).map(([value, name]) => ({ value, label: name }));

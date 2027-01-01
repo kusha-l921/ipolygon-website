@@ -4,10 +4,11 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
-import { allServices, serviceLinks } from "./links";
+import { Arrow } from "@/components/ui/Button";
+import { serviceGroups } from "./links";
 
 const linkClass =
-  "group/link relative flex h-11 cursor-pointer items-center gap-1 px-4 text-[15px] font-medium text-ivory over-light:text-navy-deep";
+  "group/link relative flex h-11 cursor-pointer items-center gap-1 px-4 text-[15px] font-medium text-ivory over-light:text-ink";
 
 function Underline({ active }: { active: boolean }) {
   return (
@@ -30,6 +31,7 @@ function TopLink({ href, pathname, children }: { href: string; pathname: string;
   );
 }
 
+/** The panel hangs from the middle of the header, not from its button, so it fits on every wide screen. */
 function ServicesMenu({ pathname }: { pathname: string }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -56,7 +58,6 @@ function ServicesMenu({ pathname }: { pathname: string }) {
   return (
     <div
       ref={root}
-      className="relative"
       onPointerEnter={(e) => e.pointerType === "mouse" && setOpen(true)}
       onPointerLeave={(e) => e.pointerType === "mouse" && setOpen(false)}
       onBlur={(e) => {
@@ -91,31 +92,50 @@ function ServicesMenu({ pathname }: { pathname: string }) {
             animate={{ opacity: 1, y: 0, clipPath: "inset(0% -10% -20% -10%)" }}
             exit={{ opacity: 0, y: -8, transition: { duration: 0.18 } }}
             transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute top-full left-1/2 -ml-[170px] w-[340px] pt-2"
+            className="absolute top-full left-1/2 w-[min(1160px,calc(100vw-48px))] -translate-x-1/2 pt-2"
           >
-            <ul className="round-18 border border-white/10 bg-navy-deep p-2 text-ivory shadow-[0_24px_50px_-20px_rgb(10_15_20/0.7)]">
-              {[allServices, ...serviceLinks].map((l) => (
-                <li key={l.href}>
-                  <Link
-                    href={l.href}
-                    aria-current={pathname === l.href ? "page" : undefined}
-                    onClick={() => setOpen(false)}
-                    className="group/item block round-12 px-4 py-3 transition-colors duration-200 hover:bg-white/6"
-                  >
-                    <span className="flex items-center gap-2.5 font-serif text-[19px] leading-tight">
-                      {l.name}
-                      <span
-                        aria-hidden
-                        className={`size-1.5 rounded-full bg-accent-soft transition-transform duration-300 ease-out-soft group-hover/item:scale-100 ${
-                          pathname === l.href ? "" : "scale-0"
-                        }`}
-                      />
-                    </span>
-                    <span className="mt-1 block text-[14px] text-ivory/65">{l.note}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <div className="overflow-hidden round-24 border border-white/12 bg-navy-deep text-ivory shadow-[0_30px_60px_-20px_rgb(5_9_14/0.85)]">
+              <div className="grid grid-cols-4 divide-x divide-white/10 px-2 py-5">
+                {serviceGroups.map((g) => (
+                  <section key={g.href} aria-label={g.name} className="px-3">
+                    <Link href={g.href} onClick={() => setOpen(false)} className="group/group block px-3 pb-3">
+                      <span className="flex items-center gap-1.5 font-serif text-[21px] leading-tight transition-colors duration-150 group-hover/group:text-accent-soft">
+                        {g.name}
+                      </span>
+                      <span className="mt-1.5 block text-[13px] leading-snug text-ivory/65">{g.line}</span>
+                    </Link>
+                    <ul>
+                      {g.links.map((l) => (
+                        <li key={l.href}>
+                          <Link
+                            href={l.href}
+                            aria-current={pathname === l.href ? "page" : undefined}
+                            onClick={() => setOpen(false)}
+                            className="group/item block round-12 px-3 py-2.5 transition-colors duration-150 hover:bg-white/7 aria-[current=page]:bg-white/7"
+                          >
+                            <span className="block text-[15px] leading-snug font-semibold transition-colors duration-150 group-hover/item:text-accent-soft">
+                              {l.name}
+                            </span>
+                            <span className="mt-0.5 block text-[13px] leading-snug text-ivory/65">{l.covers}</span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                ))}
+              </div>
+              <div className="flex items-center justify-between border-t border-white/10 bg-white/3 px-8 py-4 text-[14px]">
+                <span className="text-ivory/65">Four groups, ten services, one connected engine.</span>
+                <Link
+                  href="/services"
+                  aria-current={pathname === "/services" ? "page" : undefined}
+                  onClick={() => setOpen(false)}
+                  className="group inline-flex items-center gap-2 font-semibold transition-colors duration-150 hover:text-accent-soft"
+                >
+                  All Services <Arrow />
+                </Link>
+              </div>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

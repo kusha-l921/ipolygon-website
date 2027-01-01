@@ -8,7 +8,7 @@ export const themeColors = {
   navyDeep: { variable: "--color-navy-deep", name: "Deep navy", hint: "Header, menu and dark buttons" },
   navy: { variable: "--color-navy", name: "Navy", hint: "The moving numbers section" },
   canvas: { variable: "--color-paper", name: "Page background", hint: "Main background" },
-  canvasWarm: { variable: "--color-cream", name: "Warm background", hint: "Every other section" },
+  canvasWarm: { variable: "--color-cream", name: "Soft background", hint: "Every other section" },
   card: { variable: "--color-card", name: "Cards", hint: "White panels" },
   text: { variable: "--color-ink", name: "Main text", hint: "Headings and paragraphs" },
   textSoft: { variable: "--color-muted", name: "Quiet text", hint: "Supporting lines" },
@@ -23,14 +23,14 @@ export const defaultTheme: Theme = {
     accentHover: "#0029b3",
     accentBright: "#0044ff",
     accentSoft: "#4c82ff",
-    accentWash: "#ebf1ff",
-    navyDeep: "#161f29",
-    navy: "#233140",
-    canvas: "#fffdf9",
-    canvasWarm: "#f7f2e9",
-    card: "#fffdf9",
-    text: "#233140",
-    textSoft: "#5b6875",
+    accentWash: "#eaf0ff",
+    navyDeep: "#101722",
+    navy: "#101722",
+    canvas: "#f4f5f7",
+    canvasWarm: "#eceef2",
+    card: "#ffffff",
+    text: "#0f141c",
+    textSoft: "#525e70",
   },
   round: 1,
 };
@@ -41,7 +41,7 @@ const preset = (name: string, colors: Partial<Theme["colors"]>, round = 1) => ({
 });
 
 export const presets = [
-  preset("iPolygon Cobalt Default", {}),
+  preset("iPolygon Default", {}),
   preset("Cobalt on White", { canvas: "#ffffff", canvasWarm: "#f5f7fa", card: "#ffffff" }),
   preset("Midnight Blue", {
     accent: "#1d4ed8",
@@ -98,7 +98,7 @@ export function themeVariables(theme: Theme): Record<`--${string}`, string> {
     "--color-accent-line": own("accent")
       ? `color-mix(in srgb, ${colors.accent} 22%, transparent)`
       : "rgb(0 56 232 / 0.22)",
-    "--color-shade": own("navyDeep") ? `color-mix(in srgb, ${colors.navyDeep} 80%, black)` : "#0f1722",
+    "--color-shade": own("navyDeep") ? `color-mix(in srgb, ${colors.navyDeep} 80%, black)` : "#0d131b",
     "--round": String(round),
   };
 }
@@ -121,13 +121,13 @@ export function contrast(a: string, b: string) {
 export function hardToRead({ colors: c }: Theme) {
   const pairs: [string, string, string, number][] = [
     ["Main text on the page background", c.text, c.canvas, 4.5],
-    ["Main text on the warm background", c.text, c.canvasWarm, 4.5],
+    ["Main text on the soft background", c.text, c.canvasWarm, 4.5],
     ["Main text on cards", c.text, c.card, 4.5],
     ["Quiet text on the page background", c.textSoft, c.canvas, 4.5],
-    ["Quiet text on the warm background", c.textSoft, c.canvasWarm, 4.5],
+    ["Quiet text on the soft background", c.textSoft, c.canvasWarm, 4.5],
     ["Quiet text on cards", c.textSoft, c.card, 4.5],
-    ["Button words on the main colour", c.canvasWarm, c.accent, 4.5],
-    ["Button words on the pointed-at colour", c.canvasWarm, c.accentHover, 4.5],
+    ["Button words on the main colour", "#ffffff", c.accent, 4.5],
+    ["Button words on the pointed-at colour", "#ffffff", c.accentHover, 4.5],
     ["Main colour words on the page background", c.accent, c.canvas, 4.5],
     ["Light colour on deep navy", c.accentSoft, c.navyDeep, 3],
     ["Light words on deep navy", c.canvasWarm, c.navyDeep, 4.5],

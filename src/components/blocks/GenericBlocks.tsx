@@ -1,7 +1,7 @@
+import { PillarVisual } from "@/components/home/PillarVisual";
 import { MaskedHeading } from "@/components/motion/MaskedHeading";
 import { Reveal } from "@/components/motion/Reveal";
 import { ButtonLink } from "@/components/ui/Button";
-import { EditorialImage } from "@/components/ui/EditorialImage";
 import type { BlockProps } from "@/lib/studio/blocks";
 
 /* Simple blocks that can stand on any page, in the same style as the sections around them. */
@@ -110,9 +110,9 @@ export function ImageTextSplit(p: BlockProps<"ImageTextSplit">) {
     <section className={`px-5 py-20 sm:px-8 lg:py-28 ${backgrounds[p.background]}`}>
       <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-2 lg:gap-20">
         <Reveal
-          className={`relative aspect-[10/9] overflow-hidden round-32 ${p.side === "right" ? "lg:order-2" : ""}`}
+          className={`mx-auto w-full max-w-[420px] px-2.5 ${p.side === "right" ? "lg:order-2" : ""}`}
         >
-          <EditorialImage name={p.picture} sizes="(min-width: 1024px) 560px, 92vw" />
+          <PillarVisual pillar={p.drawing} cutout="" />
         </Reveal>
         <div>
           <MaskedHeading text={p.heading} className="max-w-[16ch] text-[40px] sm:text-[48px]" />

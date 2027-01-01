@@ -1,7 +1,6 @@
 import { aboutViews } from "./about";
 import { contactViews } from "./contact";
 import { homeViews } from "./home";
-import { designingViews, marketingViews } from "./service";
 import { servicesViews } from "./services";
 import { sharedViews, type Views } from "./shared";
 
@@ -11,7 +10,5 @@ export const allViews: Views = {
   ...homeViews,
   ...aboutViews,
   ...servicesViews,
-  ...marketingViews,
-  ...designingViews,
   ...contactViews,
 };
